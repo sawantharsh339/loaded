@@ -1,0 +1,23 @@
+# ==============================================================================
+# .dockerignore: Exclude non-essential & sensitive files from Build Context
+# ==============================================================================
+
+# Revision control history (prevents sensitive developer metadata & token leaks)
+.git/
+.gitignore
+
+# Virtual environments and python cache
+venv/
+__pycache__/
+*.pyc
+
+# Local log files and build artifacts
+*.log
+*.tmp
+results.xml
+trivy-deployed.json
+
+# Docker and CI configuration exclusions
+Dockerfile
+.dockerignore
+Jenkinsfile

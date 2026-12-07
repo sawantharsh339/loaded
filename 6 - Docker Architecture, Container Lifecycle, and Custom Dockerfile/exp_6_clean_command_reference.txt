@@ -1,0 +1,218 @@
+================================================================================
+  SHAH & ANCHOR KUTCHHI ENGINEERING COLLEGE (SAKEC), CHEMBUR, MUMBAI
+  DEPARTMENT OF CYBER SECURITY | ACADEMIC YEAR: 2026-2027
+  T.Y. B.TECH (SEMESTER V, BATCH 2024-2028) - DEVSECOPS LAB (CSLOR2VS301)
+  
+  STUDENT NAME  : Yash Waghdhare
+  WORKSTATION   : SAKEC-CYBER-PC11
+  BASE FOLDER   : C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp6
+  EXPERIMENT 06 : DOCKER ARCHITECTURE, CONTAINER LIFECYCLE & CUSTOM DOCKERFILE
+================================================================================
+
+--------------------------------------------------------------------------------
+HOW AND WHERE TO WORK (EASY REFERENCE)
+--------------------------------------------------------------------------------
+1. LOCAL MACHINE PRE-REQUISITES:
+   - Docker Desktop running with Linux Container mode enabled.
+   - Windows Command Prompt (cmd.exe) on workstation SAKEC-CYBER-PC11.
+   - Web browser open to test localhost ports (http://localhost:8080 and :8081).
+
+2. KEY CONCEPTS IN THIS EXPERIMENT:
+   - Part 1: Official NGINX Image Pull & Full Container Lifecycle Manipulation
+     (Created -> Running -> Paused -> Running -> Exited -> Removed).
+   - Part 2: Interactive Container Inspection, Shell Execution (exec), and Stats.
+   - Part 3: Custom Dockerfile Authoring, Build Context, and Multi-Layer Packaging.
+   - Part 4: Running Custom Portfolio Image on Port 8081 and Layer Audit.
+
+================================================================================
+STEP 00: DOCKER ENGINE PRE-REQUISITE VERIFICATION
+================================================================================
+[WHERE TO WORK]: Open Windows Command Prompt (cmd.exe).
+
+[COMMANDS TO PASTE]:
+docker --version
+docker info
+docker run --rm hello-world
+
+[EXPECTED OUTPUT]:
+Docker version 27.x.x, build ...
+Server Version: 27.x.x
+Hello from Docker!
+This message shows that your installation appears to be working correctly.
+
+================================================================================
+STEP 01: PULL NGINX BASE IMAGE & AUDIT LOCAL IMAGES
+================================================================================
+[WHERE TO WORK]: Inside Windows Command Prompt.
+
+[COMMANDS TO PASTE]:
+docker pull nginx:alpine
+docker images
+
+[EXPECTED OUTPUT]:
+REPOSITORY   TAG       IMAGE ID       CREATED        SIZE
+nginx        alpine    9a4c8e1d2f3a   X weeks ago    43.8MB
+
+================================================================================
+STEP 02: CONTAINER LIFECYCLE - CREATED -> RUNNING
+================================================================================
+[WHERE TO WORK]: Inside Windows Command Prompt.
+
+[COMMANDS TO PASTE]:
+docker create --name web1 -p 8080:80 nginx:alpine
+docker ps -a --filter "name=web1"
+
+[WHAT YOU SHOULD SEE]:
+CONTAINER ID   IMAGE          COMMAND                  CREATED         STATUS    PORTS     NAMES
+a1b2c3d4e5f6   nginx:alpine   "/docker-entrypoint.…"   5 seconds ago   Created             web1
+
+[START THE CONTAINER]:
+docker start web1
+docker ps --filter "name=web1"
+docker logs web1
+
+[VERIFY IN BROWSER]:
+Open http://localhost:8080 -> Default NGINX "Welcome to nginx!" page loads.
+
+================================================================================
+STEP 03: CONTAINER LIFECYCLE - PAUSE -> UNPAUSE -> STOP -> RESTART
+================================================================================
+[WHERE TO WORK]: Inside Windows Command Prompt.
+
+[SUB-STEP 3.1 - PAUSE CONTAINER]:
+docker pause web1
+docker ps --filter "name=web1"
+(Status shows: Up X minutes (Paused) -> Browser requests will hang/freeze)
+
+[SUB-STEP 3.2 - UNPAUSE CONTAINER]:
+docker unpause web1
+docker ps --filter "name=web1"
+(Status returns to: Up X minutes -> Browser requests respond immediately)
+
+[SUB-STEP 3.3 - STOP CONTAINER]:
+docker stop web1
+docker ps -a --filter "name=web1"
+(Status shows: Exited (0) X seconds ago)
+
+[SUB-STEP 3.4 - RESTART CONTAINER]:
+docker restart web1
+docker ps --filter "name=web1"
+(Status shows: Up X seconds)
+
+================================================================================
+STEP 04: INSPECT, EXEC SHELL & RESOURCE TELEMETRY
+================================================================================
+[WHERE TO WORK]: Inside Windows Command Prompt.
+
+[COMMANDS TO PASTE]:
+docker inspect --format="{{.NetworkSettings.IPAddress}}" web1
+docker stats --no-stream web1
+docker exec -it web1 sh -c "cat /etc/os-release && exit"
+
+[STOP AND REMOVE BASE CONTAINER]:
+docker stop web1
+docker rm web1
+docker ps -a --filter "name=web1"
+
+================================================================================
+STEP 05: CREATE PROJECT WORKSPACE & CUSTOM DOCKERFILE
+================================================================================
+[WHERE TO WORK]: Inside Windows Command Prompt.
+
+[COMMANDS TO PASTE]:
+cd C:\Users\SAKEC-CYBER-PC11\Documents
+mkdir DevSecOps_Lab_Exp6
+cd DevSecOps_Lab_Exp6
+mkdir custom-portfolio-docker
+cd custom-portfolio-docker
+
+(Copy portfolio assets from Experiment 1):
+xcopy /E /I /H C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website .
+
+(Create clean .dockerignore):
+(
+echo .git/
+echo .gitignore
+echo venv/
+echo __pycache__/
+echo results.xml
+) > .dockerignore
+
+(Author production Dockerfile):
+(
+echo # Set lightweight, secure base image
+echo FROM nginx:alpine
+echo.
+echo # Configure working directory inside image
+echo WORKDIR /usr/share/nginx/html
+echo.
+echo # Copy application static assets into webroot
+echo COPY index.html about.html contact.html ./
+echo COPY css/ ./css/
+echo.
+echo # Document internal container port
+echo EXPOSE 80
+echo.
+echo # Define default daemon process
+echo CMD ["nginx", "-g", "daemon off;"]
+) > Dockerfile
+
+type Dockerfile
+
+================================================================================
+STEP 06: BUILD CUSTOM DOCKER IMAGE & AUDIT LAYERS
+================================================================================
+[WHERE TO WORK]: Inside custom-portfolio-docker directory.
+
+[COMMANDS TO PASTE]:
+docker build -t portfolio-site:1.0 .
+docker images portfolio-site:1.0
+docker history portfolio-site:1.0
+
+[WHAT YOU SHOULD SEE]:
+[+] Building ...
+ => [internal] load build definition from Dockerfile
+ => [internal] load .dockerignore
+ => [1/4] FROM docker.io/library/nginx:alpine
+ => [2/4] WORKDIR /usr/share/nginx/html
+ => [3/4] COPY index.html about.html contact.html ./
+ => [4/4] COPY css/ ./css/
+ => exporting to image
+ => => naming to docker.io/library/portfolio-site:1.0
+Successfully tagged portfolio-site:1.0
+
+================================================================================
+STEP 07: RUN CUSTOM CONTAINER & VERIFY ON PORT 8081
+================================================================================
+[WHERE TO WORK]: Inside Windows Command Prompt.
+
+[COMMANDS TO PASTE]:
+docker run -d --name portfolio -p 8081:80 portfolio-site:1.0
+docker ps --filter "name=portfolio"
+curl -I http://localhost:8081
+
+[VERIFY IN BROWSER]:
+Open http://localhost:8081 in your browser -> Your custom Cyber Security
+portfolio website for Yash Waghdhare loads perfectly!
+
+================================================================================
+STEP 08: CLEANUP LAB WORKSPACE
+================================================================================
+[WHERE TO WORK]: Inside Windows Command Prompt.
+
+[COMMANDS TO PASTE]:
+docker stop portfolio
+docker rm portfolio
+docker rmi portfolio-site:1.0
+docker images portfolio-site:1.0
+
+[WHAT YOU SHOULD SEE]:
+portfolio
+portfolio
+Untagged: portfolio-site:1.0
+Deleted: sha256:...
+Clean environment verified.
+
+================================================================================
+                   EXPERIMENT 06 EXECUTION SUCCESSFULLY COMPLETED
+================================================================================

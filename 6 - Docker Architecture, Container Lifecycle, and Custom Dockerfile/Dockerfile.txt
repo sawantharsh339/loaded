@@ -1,0 +1,29 @@
+# ==============================================================================
+# Dockerfile: Alpine NGINX Static Web Server Packaging
+# SAKEC DevSecOps Lab (CSLOR2VS301) - Experiment 6
+# Student: Yash Waghdhare | Workstation: SAKEC-CYBER-PC11
+# ==============================================================================
+
+# 1. Base Image: Lightweight Alpine Linux with official NGINX runtime (~41MB)
+FROM nginx:alpine
+
+# 2. Metadata labeling for auditability and compliance
+LABEL maintainer="yash.waghdhare@sakec.ac.in" \
+      course="CSLOR2VS301-DevSecOps" \
+      experiment="Exp-06-Docker-Architecture-Lifecycle" \
+      version="1.0.0"
+
+# 3. Set Working Directory inside container web root
+WORKDIR /usr/share/nginx/html
+
+# 4. Copy static portfolio web pages into the image layer
+COPY index.html about.html ./
+
+# 5. Copy styling directory into the image layer
+COPY css/ ./css/
+
+# 6. Expose default HTTP web server port
+EXPOSE 80
+
+# 7. Default Execution Command: Run NGINX in foreground to keep container PID 1 active
+CMD ["nginx", "-g", "daemon off;"]

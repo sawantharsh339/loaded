@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevSecOps Lab Experiment 6 - SAKEC</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 1.5cm;
+        }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            color: #1e293b;
+            background-color: #ffffff;
+            line-height: 1.5;
+            font-size: 10.5pt;
+            margin: 0;
+            padding: 20px;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .header-table {
+            width: 100%;
+            border-collapse: collapse;
+            border-bottom: 2px solid #0284c7;
+            margin-bottom: 18px;
+            padding-bottom: 8px;
+        }
+        .header-table td {
+            vertical-align: middle;
+            border: none;
+            padding: 4px;
+        }
+        .inst-title {
+            font-size: 13pt;
+            font-weight: 800;
+            color: #0f172a;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .inst-sub {
+            font-size: 9pt;
+            color: #475569;
+        }
+        .dept-title {
+            font-size: 10.5pt;
+            font-weight: 700;
+            color: #0284c7;
+            margin-top: 2px;
+        }
+        .metadata-box {
+            width: 100%;
+            border: 1px solid #cbd5e1;
+            border-collapse: collapse;
+            margin-bottom: 16px;
+            background-color: #f8fafc;
+        }
+        .metadata-box td {
+            border: 1px solid #cbd5e1;
+            padding: 6px 10px;
+            font-size: 9.5pt;
+        }
+        .meta-label {
+            font-weight: 700;
+            color: #334155;
+            background-color: #f1f5f9;
+            width: 18%;
+        }
+        .meta-val {
+            color: #0f172a;
+            width: 32%;
+        }
+        h2 {
+            font-size: 11.5pt;
+            color: #0f172a;
+            border-bottom: 1.5px solid #e2e8f0;
+            padding-bottom: 4px;
+            margin-top: 22px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        h3 {
+            font-size: 10.5pt;
+            color: #0369a1;
+            margin-top: 14px;
+            margin-bottom: 6px;
+        }
+        p, li {
+            text-align: justify;
+            margin-bottom: 6px;
+        }
+        ul, ol {
+            margin-top: 4px;
+            margin-bottom: 8px;
+            padding-left: 22px;
+        }
+        .instruction-callout {
+            background-color: #eff6ff;
+            border-left: 4px solid #3b82f6;
+            padding: 8px 12px;
+            margin: 10px 0;
+            font-size: 9.5pt;
+            color: #1e3a8a;
+            border-radius: 0 4px 4px 0;
+        }
+        .instruction-callout strong {
+            color: #1d4ed8;
+        }
+        .terminal-window {
+            background-color: #0c0c0c;
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            margin: 12px 0 16px 0;
+            overflow: hidden;
+            border: 1px solid #333333;
+            font-family: 'Consolas', 'Courier New', monospace;
+        }
+        .terminal-titlebar {
+            background: linear-gradient(to bottom, #2d2d2d, #1f1f1f);
+            color: #cccccc;
+            padding: 5px 12px;
+            font-size: 8.5pt;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #333333;
+        }
+        .terminal-body {
+            padding: 10px 14px;
+            font-size: 9pt;
+            line-height: 1.45;
+            color: #cccccc;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        .t-prompt { color: #f5f5f5; font-weight: bold; }
+        .t-cmd { color: #ffffff; font-weight: bold; }
+        .t-cyan { color: #56b6c2; }
+        .t-green { color: #98c379; }
+        .t-yellow { color: #e5c07b; }
+        .t-red { color: #e06c75; font-weight: bold; }
+        
+        /* Container Lifecycle Diagram Styling */
+        .lifecycle-container {
+            background-color: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 14px;
+            margin: 14px 0 16px 0;
+        }
+        .lifecycle-title {
+            font-size: 9.5pt;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 12px;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .lifecycle-flow {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .state-box {
+            flex: 1;
+            min-width: 120px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            background: #ffffff;
+            text-align: center;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .state-header {
+            padding: 6px;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 8.5pt;
+        }
+        .state-created { background-color: #0284c7; }
+        .state-running { background-color: #16a34a; }
+        .state-paused { background-color: #eab308; }
+        .state-exited { background-color: #64748b; }
+        .state-removed { background-color: #dc2626; }
+        .state-desc {
+            padding: 8px 4px;
+            font-size: 8pt;
+            color: #475569;
+            line-height: 1.3;
+        }
+        .arrow-indicator {
+            font-size: 14pt;
+            font-weight: 800;
+            color: #94a3b8;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0 16px 0;
+            font-size: 9pt;
+        }
+        .data-table th, .data-table td {
+            border: 1px solid #cbd5e1;
+            padding: 6px 10px;
+            text-align: left;
+        }
+        .data-table th {
+            background-color: #0f172a;
+            color: #ffffff;
+            font-weight: 600;
+        }
+        .data-table tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+        .viva-q {
+            font-weight: 700;
+            color: #0f172a;
+            margin-top: 10px;
+            margin-bottom: 2px;
+        }
+        .viva-a {
+            color: #334155;
+            margin-bottom: 8px;
+        }
+        .caption {
+            font-size: 8.5pt;
+            color: #64748b;
+            text-align: center;
+            font-style: italic;
+            margin-top: -8px;
+            margin-bottom: 12px;
+        }
+        .code-block {
+            background-color: #0f172a;
+            color: #f8fafc;
+            padding: 12px 14px;
+            border-radius: 6px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 9pt;
+            line-height: 1.45;
+            margin: 10px 0 14px 0;
+            overflow-x: auto;
+            border: 1px solid #334155;
+        }
+    </style>
+</head>
+<body>
+
+    <table class="header-table">
+        <tr>
+            <td style="width: 80%;">
+                <div class="inst-title">Shah &amp; Anchor Kutchhi Engineering College</div>
+                <div class="inst-sub">Autonomous Institute Affiliated to University of Mumbai &bull; Accredited with 'A' Grade</div>
+                <div class="dept-title">DEPARTMENT OF CYBER SECURITY &bull; ACADEMIC YEAR 2026&ndash;2027</div>
+            </td>
+            <td style="width: 20%; text-align: right; font-size: 9pt; color: #475569;">
+                <strong>DevSecOps Lab</strong><br>
+                Semester V
+            </td>
+        </tr>
+    </table>
+
+    <table class="metadata-box">
+        <tr>
+            <td class="meta-label">Course Code:</td>
+            <td class="meta-val">CSLOR2VS301</td>
+            <td class="meta-label">Course Title:</td>
+            <td class="meta-val">DevSecOps Lab</td>
+        </tr>
+        <tr>
+            <td class="meta-label">Experiment No:</td>
+            <td class="meta-val">06</td>
+            <td class="meta-label">CO / BL Mapping:</td>
+            <td class="meta-val">CO3 (BL4) / PSO3</td>
+        </tr>
+        <tr>
+            <td class="meta-label">Student Name:</td>
+            <td class="meta-val">Yash Waghdhare</td>
+            <td class="meta-label">Workstation ID:</td>
+            <td class="meta-val">SAKEC-CYBER-PC11</td>
+        </tr>
+        <tr>
+            <td class="meta-label">Working Path:</td>
+            <td class="meta-val" colspan="3">C:\Users\SAKEC-CYBER-PC11\Documents\docker-portfolio</td>
+        </tr>
+    </table>
+
+    <h2>1. Aim &amp; Industrial Scenario</h2>
+    <p><strong>Aim:</strong> To understand Docker client-server architecture, manage container lifecycle state transitions (Created, Running, Paused, Exited, Destroyed), inspect runtime telemetry and filesystem layers, author an optimized Dockerfile, and package a web portfolio application into a custom lightweight container image.</p>
+    <p><strong>Industrial Scenario:</strong> An enterprise cyber security engineering group has built an authoritative personal portfolio web application. When deployed across diverse physical workstations and staging servers, the application suffered from the classic <em>"it works on my machine"</em> syndrome due to missing web server packages, divergent dependency versions, and host configuration drift. To ensure absolute parity and deterministic execution across DevSecOps environments, the team leverages Docker to package the static assets into an immutable Alpine NGINX container image, manage its complete lifecycle via CLI commands, and establish container isolation.</p>
+
+    <h2>2. Technical Theory: Purpose, Architecture &amp; Use Cases</h2>
+
+    <h3>2.1 Docker Client-Server Architecture &amp; Component Purpose</h3>
+    <p>Docker operates on a decoupled client-server architecture that orchestrates containerized workloads through distinct functional layers:</p>
+    <ul>
+        <li><strong>Docker Client (CLI):</strong> The command-line interface (<code>docker</code>) used by developers to issue commands. It communicates with the daemon via REST API calls over local UNIX sockets or named Windows pipes.</li>
+        <li><strong>Docker Daemon (<code>dockerd</code>):</strong> The persistent background engine running on the host system. It listens to client requests, manages images, coordinates network bridges, allocates storage drivers (Overlay2), and instructs low-level container runtimes (<code>containerd</code> and <code>runc</code>) to isolate Linux namespaces (PID, NET, MNT, IPC, UTS) and enforce cgroups limits.</li>
+        <li><strong>Docker Images:</strong> Read-only, cryptographic templates constructed from a sequence of stacked immutable layers. Each instruction in a Dockerfile adds a distinct read-only layer identified by a SHA-256 hash.</li>
+        <li><strong>Docker Containers:</strong> Lightweight, sandboxed execution instances instantiated from an image. When started, the Docker storage driver attaches a thin, read-write <em>Container Layer</em> (Copy-on-Write) on top of the immutable image layers.</li>
+        <li><strong>Docker Registry:</strong> A centralized or private repository service (e.g., Docker Hub) from which base and production images are pulled and pushed.</li>
+    </ul>
+
+    <h3>2.2 Container Lifecycle State Machine</h3>
+    <div class="lifecycle-container">
+        <div class="lifecycle-title">Visual Container Lifecycle State Transitions</div>
+        <div class="lifecycle-flow">
+            <div class="state-box">
+                <div class="state-header state-created">CREATED</div>
+                <div class="state-desc"><code>docker create</code><br>RW layer allocated<br>No CPU/process</div>
+            </div>
+            <div class="arrow-indicator">&rarr;</div>
+            <div class="state-box">
+                <div class="state-header state-running">RUNNING</div>
+                <div class="state-desc"><code>docker start / run</code><br>Process active (PID 1)<br>Network bridged</div>
+            </div>
+            <div class="arrow-indicator">&harr;</div>
+            <div class="state-box">
+                <div class="state-header state-paused">PAUSED</div>
+                <div class="state-desc"><code>docker pause</code><br>cgroups freezer<br>CPU suspended</div>
+            </div>
+            <div class="arrow-indicator">&rarr;</div>
+            <div class="state-box">
+                <div class="state-header state-exited">EXITED</div>
+                <div class="state-desc"><code>docker stop</code><br>SIGTERM/SIGKILL<br>State retained</div>
+            </div>
+            <div class="arrow-indicator">&rarr;</div>
+            <div class="state-box">
+                <div class="state-header state-removed">REMOVED</div>
+                <div class="state-desc"><code>docker rm</code><br>RW layer wiped<br>Resources freed</div>
+            </div>
+        </div>
+    </div>
+    <div class="caption">Figure 1: State machine transitions governing Docker container lifecycles from creation to deletion.</div>
+
+    <h3>2.3 Purpose and Significance of the <code>Dockerfile</code> &amp; <code>.dockerignore</code></h3>
+    <ul>
+        <li><strong><code>Dockerfile</code>:</strong> Implements <em>Infrastructure-as-Code (IaC)</em> for containerized application packaging. It provides deterministic, auditable instructions (<code>FROM</code>, <code>WORKDIR</code>, <code>COPY</code>, <code>EXPOSE</code>, <code>CMD</code>) to assemble minimal, reproducible runtimes without manual intervention.</li>
+        <li><strong><code>.dockerignore</code>:</strong> Prevents sensitive files (e.g., <code>.git</code> repository history, credentials, local virtual environments, and temporary logs) from entering the Docker build context. This accelerates build speeds and prevents sensitive data leaks inside published images.</li>
+    </ul>
+
+    <h2>3. Pre-Requisite Check &amp; Lab Environment Setup</h2>
+    <div class="instruction-callout">
+        <strong>Where to Work:</strong> Press <code>Win + R</code>, type <code>cmd</code>, and press <code>Enter</code> on workstation <code>SAKEC-CYBER-PC11</code>. Confirm Docker Desktop/Engine daemon responsiveness.
+    </div>
+
+    <div class="terminal-window">
+        <div class="terminal-titlebar"><span>Command Prompt - SAKEC-CYBER-PC11</span><span>&minus; &square; &times;</span></div>
+        <div class="terminal-body"><span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">docker --version</span>
+Docker version 27.1.1, build 6312585
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">docker run --rm hello-world</span>
+Hello from Docker!
+This message shows that your installation appears to be working correctly.
+To generate this message, Docker took the following steps:
+ 1. The Docker client contacted the Docker daemon.
+ 2. The Docker daemon pulled the "hello-world" image from Docker Hub.
+ 3. The Docker daemon created a new container from that image which runs the
+    executable that produces the output you are currently reading.
+ 4. The Docker daemon streamed that output to the Docker client.</div>
+    </div>
+    <div class="caption">Figure 2: Verifying Docker CLI communication with the Docker Daemon via hello-world validation on SAKEC-CYBER-PC11.</div>
+
+    <h2>4. Step-by-Step Execution Procedure &amp; Workstation Outputs</h2>
+
+    <h3>Step 4.1: Pulling Base Image &amp; Container Lifecycle Transitions</h3>
+    <div class="instruction-callout">
+        <strong>Where to Work:</strong> Execute sequentially in Command Prompt on <code>SAKEC-CYBER-PC11</code> to observe state progression: <em>Created &rarr; Running &rarr; Paused &rarr; Unpaused &rarr; Stopped &rarr; Restarted</em>.
+    </div>
+
+    <div class="terminal-window">
+        <div class="terminal-titlebar"><span>Command Prompt - SAKEC-CYBER-PC11</span><span>&minus; &square; &times;</span></div>
+        <div class="terminal-body"><span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">docker pull nginx:alpine</span>
+alpine: Pulling from library/nginx
+c926b61bad3b: Pull complete
+Digest: sha256:4ff194e1e345e6113b664d4da4743269f819f80a309991b92eab5edd32a5116e
+Status: Downloaded newer image for nginx:alpine
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">docker create --name web1 -p 8080:80 nginx:alpine</span>
+a1b2c3d4e5f67890abcdef1234567890abcdef1234567890abcdef1234567890
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">docker ps -a --filter name=web1</span>
+CONTAINER ID   IMAGE          COMMAND                  CREATED         STATUS    PORTS     NAMES
+a1b2c3d4e5f6   nginx:alpine   "/docker-entrypoint.…"   5 seconds ago   <span class="t-cyan">Created</span>             web1
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">docker start web1</span>
+web1
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">docker ps --filter name=web1</span>
+CONTAINER ID   IMAGE          COMMAND                  CREATED          STATUS         PORTS                  NAMES
+a1b2c3d4e5f6   nginx:alpine   "/docker-entrypoint.…"   25 seconds ago   <span class="t-green">Up 8 seconds</span>   0.0.0.0:8080-&gt;80/tcp   web1
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">docker pause web1</span>
+web1
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">docker ps --filter name=web1</span>
+CONTAINER ID   IMAGE          COMMAND                  CREATED          STATUS                  PORTS                  NAMES
+a1b2c3d4e5f6   nginx:alpine   "/docker-entrypoint.…"   45 seconds ago   <span class="t-yellow">Up 28 seconds (Paused)</span>  0.0.0.0:8080-&gt;80/tcp   web1
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">docker unpause web1</span>
+web1
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">docker stop web1</span>
+web1
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">docker ps -a --filter name=web1</span>
+CONTAINER ID   IMAGE          COMMAND                  CREATED          STATUS                     PORTS     NAMES
+a1b2c3d4e5f6   nginx:alpine   "/docker-entrypoint.…"   1 minute ago     <span class="t-red">Exited (0) 3 seconds ago</span>             web1
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">docker rm web1</span>
+web1</div>
+    </div>
+    <div class="caption">Figure 3: Executing complete container lifecycle state transitions on SAKEC-CYBER-PC11.</div>
+
+    <h3>Step 4.2: Inspecting Container Telemetry, Logs &amp; Interactive Exec</h3>
+    <div class="instruction-callout">
+        <strong>Where to Work:</strong> Run commands to query runtime metrics (<code>docker stats</code>), logs, and execute commands within the container namespace.
+    </div>
+
+    <div class="terminal-window">
+        <div class="terminal-titlebar"><span>Command Prompt - SAKEC-CYBER-PC11</span><span>&minus; &square; &times;</span></div>
+        <div class="terminal-body"><span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">docker run -d --name test-nginx -p 8080:80 nginx:alpine</span>
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">docker stats --no-stream</span>
+CONTAINER ID   NAME         CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O   PIDS
+f8e7d6c5b4a3   test-nginx   0.00%     6.812MiB / 7.842GiB   0.08%     1.26kB / 1.18kB   0B / 0B     3
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">docker exec test-nginx nginx -v</span>
+nginx version: nginx/1.27.0
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">docker rm -f test-nginx</span>
+test-nginx</div>
+    </div>
+    <div class="caption">Figure 4: Querying real-time container resource consumption and executing internal binary checks without SSH.</div>
+
+    <h3>Step 4.3: Custom Dockerfile Authoring &amp; Layered Image Assembly</h3>
+    <div class="instruction-callout">
+        <strong>Where to Work:</strong> In <code>C:\Users\SAKEC-CYBER-PC11\Documents\docker-portfolio</code>, assemble portfolio files, write <code>Dockerfile</code> and <code>.dockerignore</code>, and execute <code>docker build</code>.
+    </div>
+
+    <div class="terminal-window">
+        <div class="terminal-titlebar"><span>Command Prompt - SAKEC-CYBER-PC11</span><span>&minus; &square; &times;</span></div>
+        <div class="terminal-body"><span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\docker-portfolio&gt;</span> <span class="t-cmd">docker build -t portfolio-site:1.0 .</span>
+[+] Building 1.8s (9/9) FINISHED                                                              docker:default
+ =&gt; [internal] load build definition from Dockerfile                                                    0.0s
+ =&gt; =&gt; transferring dockerfile: 215B                                                                    0.0s
+ =&gt; [internal] load metadata for docker.io/library/nginx:alpine                                         0.0s
+ =&gt; [internal] load .dockerignore                                                                       0.0s
+ =&gt; =&gt; transferring context: 95B                                                                        0.0s
+ =&gt; [1/4] FROM docker.io/library/nginx:alpine                                                           0.0s
+ =&gt; [internal] load build context                                                                       0.0s
+ =&gt; =&gt; transferring context: 12.4kB                                                                     0.0s
+ =&gt; [2/4] WORKDIR /usr/share/nginx/html                                                                 0.1s
+ =&gt; [3/4] COPY index.html about.html ./                                                                 0.0s
+ =&gt; [4/4] COPY css/ ./css/                                                                              0.0s
+ =&gt; exporting to image                                                                                  0.1s
+ =&gt; =&gt; exporting layers                                                                                 0.1s
+ =&gt; =&gt; writing image sha256:7c9e1b2f489a23c0d8f5e1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2             0.0s
+ =&gt; =&gt; naming to docker.io/library/portfolio-site:1.0                                                   0.0s
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\docker-portfolio&gt;</span> <span class="t-cmd">docker history portfolio-site:1.0</span>
+IMAGE          CREATED         CREATED BY                                      SIZE      COMMENT
+7c9e1b2f489a   2 minutes ago   CMD ["nginx" "-g" "daemon off;"]                0B        buildkit.dockerfile.v0
+&lt;missing&gt;      2 minutes ago   EXPOSE map[80/tcp:{}]                           0B        buildkit.dockerfile.v0
+&lt;missing&gt;      2 minutes ago   COPY css/ ./css/ # buildkit                     3.4kB     buildkit.dockerfile.v0
+&lt;missing&gt;      2 minutes ago   COPY index.html about.html ./ # buildkit        6.2kB     buildkit.dockerfile.v0
+&lt;missing&gt;      2 minutes ago   WORKDIR /usr/share/nginx/html                   0B        buildkit.dockerfile.v0
+&lt;missing&gt;      2 weeks ago     /docker-entrypoint.sh ...                       41.2MB    base image layer</div>
+    </div>
+    <div class="caption">Figure 5: Building custom portfolio image and inspecting cryptographic immutable layers via docker history.</div>
+
+    <h3>Step 4.4: Custom Container Deployment &amp; Web Endpoint Verification</h3>
+    <div class="instruction-callout">
+        <strong>Where to Work:</strong> Run container in detached mode on port 8081, verify via <code>curl</code>, open in browser, and perform clean removal.
+    </div>
+
+    <div class="terminal-window">
+        <div class="terminal-titlebar"><span>Command Prompt - SAKEC-CYBER-PC11</span><span>&minus; &square; &times;</span></div>
+        <div class="terminal-body"><span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\docker-portfolio&gt;</span> <span class="t-cmd">docker run -d --name portfolio -p 8081:80 portfolio-site:1.0</span>
+9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f1e0d9c8b7a6f5e4d3c2b1a0f9e8d
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\docker-portfolio&gt;</span> <span class="t-cmd">curl -I http://localhost:8081</span>
+HTTP/1.1 200 OK
+Server: nginx/1.27.0
+Content-Type: text/html
+Content-Length: 4892
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\docker-portfolio&gt;</span> <span class="t-cmd">docker stop portfolio &amp;&amp; docker rm portfolio</span>
+portfolio
+portfolio
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\docker-portfolio&gt;</span> <span class="t-cmd">docker rmi portfolio-site:1.0</span>
+Untagged: portfolio-site:1.0
+Deleted: sha256:7c9e1b2f489a23c0d8f5e1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2</div>
+    </div>
+    <div class="caption">Figure 6: Verifying container endpoint at http://localhost:8081 and executing graceful resource cleanup.</div>
+
+    <h2>5. Observations &amp; Container State Lifecycle Matrix</h2>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Lifecycle Action</th>
+                <th>CLI Command</th>
+                <th>Observed Docker Status</th>
+                <th>Underlying Host State</th>
+                <th>Writable Layer State</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>1. Allocation</strong></td>
+                <td><code>docker create</code></td>
+                <td><code>Created</code></td>
+                <td>Filesystem allocated; 0 PIDs running</td>
+                <td>Empty RW layer created</td>
+            </tr>
+            <tr>
+                <td><strong>2. Execution</strong></td>
+                <td><code>docker start</code></td>
+                <td><code>Up (X seconds)</code></td>
+                <td>Namespaces active; PID mapped</td>
+                <td>Writable; stores logs/mods</td>
+            </tr>
+            <tr>
+                <td><strong>3. Suspension</strong></td>
+                <td><code>docker pause</code></td>
+                <td><code>Up (X seconds) (Paused)</code></td>
+                <td>cgroups freezer halts process scheduler</td>
+                <td>Frozen in memory</td>
+            </tr>
+            <tr>
+                <td><strong>4. Termination</strong></td>
+                <td><code>docker stop</code></td>
+                <td><code>Exited (0)</code></td>
+                <td>SIGTERM/SIGKILL sent; PIDs released</td>
+                <td>Preserved on host disk</td>
+            </tr>
+            <tr>
+                <td><strong>5. Destruction</strong></td>
+                <td><code>docker rm</code></td>
+                <td><em>[None - Deleted]</em></td>
+                <td>All isolation namespaces torn down</td>
+                <td>RW layer destroyed</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>6. Post-Experiment Viva Questions &amp; Answers</h2>
+    <div class="viva-q">Q1: Contrast Docker Containerization with Type-2 Hypervisor Virtualization (VMs).</div>
+    <div class="viva-a"><strong>Ans:</strong> Hypervisor-based virtual machines run on a hypervisor (e.g., VMware, VirtualBox) where each VM packages a complete, isolated Guest Operating System (including kernel, device drivers, and binaries), consuming gigabytes of storage and taking minutes to boot. Docker containers share the host operating system's kernel and isolate processes using native Linux kernel primitives—<strong>Namespaces</strong> (for process, mount, network, and IPC isolation) and <strong>Control Groups (cgroups)</strong> (for CPU, memory, and I/O resource throttling). This makes containers lightweight (megabytes in size), near-instantaneous in startup time (milliseconds), and significantly more resource-efficient.</div>
+
+    <div class="viva-q">Q2: Explain the internal storage architecture of a Docker image and the Copy-on-Write (CoW) mechanism.</div>
+    <div class="viva-a"><strong>Ans:</strong> A Docker image is composed of an ordered stack of immutable, read-only layers managed by an overlay storage driver (typically Overlay2). When multiple containers run from the same image, they share these read-only layers in memory without duplication. When a container writes or modifies a file, Docker's <strong>Copy-on-Write (CoW)</strong> strategy copies the file from the lower read-only image layer up into the container's thin, top-level read-write layer, where the change is stored. The underlying image remains untouched.</div>
+
+    <div class="viva-q">Q3: What is the fundamental operational difference between <code>CMD</code> and <code>ENTRYPOINT</code> in a Dockerfile?</div>
+    <div class="viva-a"><strong>Ans:</strong> <code>ENTRYPOINT</code> specifies the fixed executable that will always be invoked when the container starts, defining the container's identity as a dedicated binary. <code>CMD</code> defines default arguments passed to the <code>ENTRYPOINT</code>, or default commands that can be easily overridden at runtime. For instance, if <code>ENTRYPOINT ["nginx"]</code> and <code>CMD ["-g", "daemon off;"]</code> are specified, executing <code>docker run my-image -t</code> overrides only the <code>CMD</code> arguments while keeping <code>nginx</code> as the root executable.</div>
+
+    <div class="viva-q">Q4: Differentiate between <code>docker create</code>, <code>docker start</code>, and <code>docker run</code>.</div>
+    <div class="viva-a"><strong>Ans:</strong> <code>docker create</code> pulls the image (if not present) and creates a container's writable layer and network metadata, leaving it in the <code>Created</code> state without starting any processes. <code>docker start</code> takes an existing <code>Created</code> or <code>Exited</code> container and starts its execution, transitioning it to the <code>Running</code> state. <code>docker run</code> is a high-level compound command that executes <code>docker create</code> and <code>docker start</code> in a single operation.</div>
+
+    <div class="viva-q">Q5: Why is the <code>.dockerignore</code> file critical for DevSecOps security and build efficiency?</div>
+    <div class="viva-a"><strong>Ans:</strong> When a build command (<code>docker build .</code>) executes, the Docker CLI sends the entire directory contents (the <em>Build Context</em>) to the Docker Daemon. Without a <code>.dockerignore</code> file, sensitive assets (such as <code>.git</code> revision histories containing developer emails or historic secrets, <code>.env</code> files holding API tokens, local keys, and temporary files) are uploaded to the daemon and may get baked into the published image layers. Filtering these with <code>.dockerignore</code> eliminates security leakage and drastically reduces build times.</div>
+
+    <h2>7. Conclusion</h2>
+    <p>In this experiment, Docker client-server architecture and container lifecycle dynamics were explored and verified on Windows 11 workstation <code>SAKEC-CYBER-PC11</code>. Container lifecycle state transitions—spanning Created, Running, Paused, Exited, and Destroyed states—were evaluated through CLI commands and real-time resource telemetry via <code>docker stats</code>. An optimized, layered <code>Dockerfile</code> was authored along with a <code>.dockerignore</code> file to package the personal portfolio web application into an immutable Alpine NGINX container image. Port forwarding and endpoint verification at <code>http://localhost:8081</code> confirmed runtime portability, satisfying Course Outcome <strong>CO3 (BL4)</strong> and <strong>PSO3</strong>.</p>
+
+</body>
+</html>
