@@ -1,0 +1,32 @@
+# ==============================================================================
+# Prometheus Continuous Monitoring Configuration - Experiment 10
+# SAKEC DevSecOps Lab (CSLOR2VS301) | Student: Yash Waghdhare
+# Workstation: SAKEC-CYBER-PC11
+# ==============================================================================
+
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+  external_labels:
+    student: "Yash_Waghdhare"
+    workstation: "SAKEC_CYBER_PC11"
+    course: "CSLOR2VS301"
+
+scrape_configs:
+  # 1. Self-monitoring of Prometheus server health and TSDB ingestion
+  - job_name: "prometheus_self"
+    static_configs:
+      - targets: ["localhost:9090"]
+        labels:
+          service: "prometheus_engine"
+          environment: "production"
+
+  # 2. NGINX Portfolio Web Application Telemetry via Prometheus Exporter (Port 9113)
+  - job_name: "devsecops_portfolio_nginx"
+    metrics_path: "/metrics"
+    static_configs:
+      - targets: ["host.docker.internal:9113"]
+        labels:
+          app: "portfolio_prod_app"
+          tier: "frontend_proxy"
+          environment: "production"

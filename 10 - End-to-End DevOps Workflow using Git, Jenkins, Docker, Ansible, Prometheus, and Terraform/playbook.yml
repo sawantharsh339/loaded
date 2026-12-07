@@ -1,0 +1,58 @@
+---
+# ==============================================================================
+# Ansible Automated Configuration & Deployment Playbook - Experiment 10
+# SAKEC DevSecOps Lab (CSLOR2VS301) | Student: Yash Waghdhare
+# Workstation: SAKEC-CYBER-PC11
+# ==============================================================================
+- name: Configure, Harden, and Verify End-to-End DevSecOps Production Web Node
+  hosts: web_nodes
+  gather_facts: true
+  vars:
+    app_name: "portfolio-prod-app"
+    app_url: "http://host.docker.internal:8085"
+    local_app_url: "http://localhost:8085"
+    deploy_audit_dir: "/tmp/devsecops_exp10_audit"
+
+  tasks:
+    - name: Ensure idempotent deployment audit directory exists
+      ansible.builtin.file:
+        path: "{{ deploy_audit_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: Record deployment timestamp and target metadata
+      ansible.builtin.copy:
+        dest: "{{ deploy_audit_dir }}/deployment_manifest.txt"
+        mode: "0644"
+        content: |
+          Student: Yash Waghdhare
+          Workstation: SAKEC-CYBER-PC11
+          Course: CSLOR2VS301 - DevSecOps Lab (Exp 10)
+          Managed Application: {{ app_name }}
+          Deployment Status: Verified by Ansible
+
+    - name: Verify live web application /healthz endpoint returns HTTP 200 OK
+      ansible.builtin.uri:
+        url: "{{ lookup('env', 'ANSIBLE_TARGET_URL') | default(local_app_url, true) }}/healthz"
+        method: GET
+        status_code: 200
+        return_content: true
+      register: health_response
+      until: health_response.status == 200
+      retries: 5
+      delay: 2
+
+    - name: Assert defense-in-depth HTTP security headers are enforced
+      ansible.builtin.assert:
+        that:
+          - "'x_frame_options' in health_response"
+          - "health_response.x_frame_options == 'DENY'"
+          - "'x_content_type_options' in health_response"
+          - "health_response.x_content_type_options == 'nosniff'"
+          - "'content_security_policy' in health_response"
+        fail_msg: "Security header verification failed on target NGINX instance!"
+        success_msg: "All defense-in-depth security headers verified active."
+
+    - name: Print final Ansible compliance summary
+      ansible.builtin.debug:
+        msg: "Production node {{ app_name }} is compliant, hardened, and serving HTTP 200 OK."
