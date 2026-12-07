@@ -3,7 +3,7 @@ pipeline {
 
     environment {
         APP_NAME = 'portfolio-website'
-        DEPLOY_PATH = 'C:\\inetpub\\wwwroot\\portfolio'
+        DEPLOY_PATH = 'C:\\Users\\SAKEC-CYBER-PC11\\Documents\\DevSecOps_Lab_Exp3\\staging'
     }
 
     stages {

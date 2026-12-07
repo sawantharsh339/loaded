@@ -193,7 +193,7 @@ STEP 04: STORE PIPELINE AS A Jenkinsfile IN GITHUB REPOSITORY
 [WHERE TO WORK]: Inside Windows Command Prompt.
 
 [COMMANDS TO PASTE]:
-cd C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website
+cd C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp2\portfolio-website
 
 (Create Jenkinsfile in repo root):
 echo pipeline { > Jenkinsfile
