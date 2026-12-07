@@ -1,0 +1,254 @@
+================================================================================
+  SHAH & ANCHOR KUTCHHI ENGINEERING COLLEGE (SAKEC), CHEMBUR, MUMBAI
+  DEPARTMENT OF CYBER SECURITY | ACADEMIC YEAR: 2026-2027
+  T.Y. B.TECH (SEMESTER V, BATCH 2024-2028) - DEVSECOPS LAB (CSLOR2VS301)
+  
+  STUDENT NAME  : Yash Waghdhare
+  WORKSTATION   : SAKEC-CYBER-PC11
+  BASE FOLDER   : C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp5
+  EXPERIMENT 05 : AUTOMATED SECURITY QUALITY GATES & DOCKER DEPLOYMENT VIA TRIVY & JENKINS
+================================================================================
+
+--------------------------------------------------------------------------------
+HOW AND WHERE TO WORK (EASY REFERENCE)
+--------------------------------------------------------------------------------
+1. LOCAL MACHINE PRE-REQUISITES:
+   - Docker Desktop running with Linux/Windows container engine.
+   - Trivy Security Scanner installed and added to PATH (https://trivy.dev).
+   - Jenkins server running locally on http://localhost:8080 with Git and Pipeline plugins.
+
+2. TARGET DEPLOYMENT & PORTS:
+   - Web application container name: web-app
+   - Container port: 80 (internal NGINX) -> Mapped host port: 8081
+   - Deployed URL: http://localhost:8081
+
+3. WINDOWS BATCH (cmd/bat) COMPATIBILITY NOTE:
+   - Standard Linux steps (sh) in Jenkinsfile are replaced with Windows batch (bat) steps.
+   - "trivy fs ... --exit-code 1" terminates with exit code 1 if HIGH or CRITICAL issues exist.
+   - "curl -f http://localhost:8081" verifies HTTP 200 OK during smoke testing.
+
+================================================================================
+STEP 00: PRE-REQUISITE CHECK (DOCKER, TRIVY, JENKINS)
+================================================================================
+[WHERE TO WORK]: Open Windows Command Prompt (cmd.exe).
+
+[COMMANDS TO PASTE]:
+docker --version
+docker info
+trivy --version
+sc query jenkins
+
+[EXPECTED OUTPUT]:
+Docker version 26.x / 27.x ...
+Server Version: 26.x ...
+Version: 0.51.x (or latest)
+STATE              : 4  RUNNING
+
+(Note: If Trivy is missing, install via Chocolatey: "choco install trivy" or Scoop: "scoop install trivy", or download the zip binary from github.com/aquasecurity/trivy/releases)
+
+================================================================================
+STEP 01: SETUP EXPERIMENT WORKSPACE & PREPARE DOCKERFILE
+================================================================================
+[WHERE TO WORK]: Inside Windows Command Prompt.
+
+[COMMANDS TO PASTE]:
+cd C:\Users\SAKEC-CYBER-PC11\Documents
+mkdir DevSecOps_Lab_Exp5
+cd DevSecOps_Lab_Exp5
+
+mkdir portfolio-web-app
+cd portfolio-web-app
+xcopy /E /I /H C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp1\portfolio-website .
+
+(Create clean production Dockerfile):
+(
+echo # Secure, minimal static web server base image
+echo FROM nginx:alpine-slim
+echo.
+echo # Copy static web application assets into NGINX webroot
+echo COPY . /usr/share/nginx/html
+echo.
+echo # Expose container port
+echo EXPOSE 80
+echo.
+echo # Healthcheck for production verification
+echo HEALTHCHECK --interval=30s --timeout=3s CMD curl -f http://localhost/ || exit 1
+) > Dockerfile
+
+type Dockerfile
+
+================================================================================
+STEP 02: CREATE DEVSECOPS JENKINSFILE (PIPELINE-AS-CODE)
+================================================================================
+[WHERE TO WORK]: Inside portfolio-web-app folder.
+
+[COMMAND TO PASTE] (Creates 7-stage DevSecOps Jenkinsfile calibrated for Windows):
+(
+echo pipeline {
+echo     agent any
+echo     environment {
+echo         IMAGE = "web-app:^${BUILD_NUMBER}"
+echo     }
+echo     stages {
+echo         stage('Checkout'^) {
+echo             steps {
+echo                 echo 'Cloning portfolio web application from GitHub repository...'
+echo                 checkout scm
+echo             }
+echo         }
+echo         stage('Source Scan (Trivy)'^) {
+echo             steps {
+echo                 echo 'Executing static filesystem and secret vulnerability assessment...'
+echo                 bat 'trivy fs --scanners vuln,secret --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 .'
+echo             }
+echo         }
+echo         stage('Build Image'^) {
+echo             steps {
+echo                 echo "Building Docker container image: ^${IMAGE}..."
+echo                 bat "docker build -t ^%IMAGE^% ."
+echo             }
+echo         }
+echo         stage('Image Scan (Trivy)'^) {
+echo             steps {
+echo                 echo "Scanning built Docker image ^${IMAGE} for CVEs..."
+echo                 bat "trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 ^%IMAGE^%"
+echo             }
+echo         }
+echo         stage('Deploy'^) {
+echo             steps {
+echo                 echo 'Deploying application container to local Docker daemon...'
+echo                 bat 'docker rm -f web-app || exit 0'
+echo                 bat "docker run -d --name web-app -p 8081:80 ^%IMAGE^%"
+echo                 bat 'timeout /t 5 /nobreak'
+echo             }
+echo         }
+echo         stage('Smoke Test'^) {
+echo             steps {
+echo                 echo 'Verifying application endpoint reachability...'
+echo                 bat 'curl -f http://localhost:8081'
+echo             }
+echo         }
+echo         stage('Scan Report'^) {
+echo             steps {
+echo                 echo 'Exporting Trivy vulnerability audit report in JSON schema...'
+echo                 bat "trivy image --format json --output trivy-deployed.json ^%IMAGE^%"
+echo                 archiveArtifacts artifacts: 'trivy-deployed.json', fingerprint: true
+echo             }
+echo         }
+echo     }
+echo     post {
+echo         success {
+echo             echo '=================================================='
+echo             echo 'DEVSECOPS PIPELINE PASSED: ALL GATES SECURE & GREEN'
+echo             echo '=================================================='
+echo         }
+echo         failure {
+echo             echo '=================================================='
+echo             echo 'SECURITY GATE TRIGGERED: VULNERABILITY DETECTED!'
+echo             echo '=================================================='
+echo         }
+echo     }
+echo }
+) > Jenkinsfile
+
+type Jenkinsfile
+
+================================================================================
+STEP 03: INITIALIZE REPOSITORY & PUSH TO GITHUB
+================================================================================
+[WHERE TO WORK]: Inside portfolio-web-app folder.
+[PRE-STEP]: Create a new empty repository on GitHub named "portfolio-web-app".
+
+[COMMANDS TO PASTE] (Replace YOUR_GITHUB_USERNAME with your handle):
+git init
+git branch -M main
+git add .
+git commit -m "feat(devsecops): add Dockerfile, assets, and Trivy automated pipeline"
+git remote add origin https://github.com/YOUR_GITHUB_USERNAME/portfolio-web-app.git
+git push -u origin main
+
+================================================================================
+STEP 04: CONFIGURE & EXECUTE PIPELINE FROM SCM IN JENKINS
+================================================================================
+[WHERE TO WORK]: Browser at http://localhost:8080.
+
+[CONFIGURATION STEPS]:
+1. Click "New Item" -> Enter: web-app-pipeline -> Select "Pipeline" -> Click "OK".
+2. Scroll to "Pipeline" section:
+   - Definition: Select "Pipeline script from SCM"
+   - SCM: Select "Git"
+   - Repository URL: https://github.com/YOUR_GITHUB_USERNAME/portfolio-web-app.git
+   - Branch Specifier: */main
+   - Script Path: Jenkinsfile
+3. Click "Save".
+4. Click "Build Now" from the left menu.
+5. Watch the Stage View: Checkout -> Source Scan -> Build Image -> Image Scan -> Deploy -> Smoke Test -> Scan Report.
+6. Verify all 7 stages turn GREEN (SUCCESS).
+
+================================================================================
+STEP 05: VERIFY RUNNING CONTAINER & TEST ARTIFACTS
+================================================================================
+[WHERE TO WORK]: Command Prompt or Browser.
+
+1. Check running container in Command Prompt:
+   docker ps
+
+2. Open browser: http://localhost:8081
+   Verify the deployed portfolio website displays properly.
+
+3. In Jenkins on the Build #1 overview page:
+   Look under "Build Artifacts" -> Click and download "trivy-deployed.json".
+
+================================================================================
+STEP 06: INTENTIONAL SECURITY GATE FAILURE SIMULATION
+================================================================================
+[WHERE TO WORK]: Command Prompt in portfolio-web-app directory.
+
+[PURPOSE]: Verify that an insecure base image with unpatched HIGH/CRITICAL CVEs
+automatically trips the Trivy quality gate and halts deployment before production.
+
+[COMMANDS TO PASTE]:
+(
+echo # Intentionally outdated, vulnerable base image for DevSecOps testing
+echo FROM nginx:1.14.0
+echo COPY . /usr/share/nginx/html
+echo EXPOSE 80
+) > Dockerfile
+
+git add Dockerfile
+git commit -m "test(security): intentionally inject vulnerable legacy nginx base image"
+git push origin main
+
+[OBSERVATION IN JENKINS]:
+1. In Jenkins web-app-pipeline, click "Build Now" (Build #2).
+2. The pipeline runs "Checkout", passes "Source Scan", builds the image in "Build Image".
+3. In "Image Scan (Trivy)", Trivy detects multiple unpatched HIGH/CRITICAL CVEs
+   (such as CVE-2018-16843, CVE-2018-16844) and returns EXIT CODE 1!
+4. The Image Scan stage turns RED (FAILED).
+5. The subsequent "Deploy", "Smoke Test", and "Scan Report" stages are SKIPPED!
+6. No vulnerable container is ever deployed to port 8081.
+
+================================================================================
+STEP 07: RESTORE CLEAN DOCKERFILE & CLEANUP WORKSPACE
+================================================================================
+[WHERE TO WORK]: Command Prompt in portfolio-web-app directory.
+
+[COMMANDS TO PASTE]:
+(
+echo FROM nginx:alpine-slim
+echo COPY . /usr/share/nginx/html
+echo EXPOSE 80
+) > Dockerfile
+
+git add Dockerfile
+git commit -m "fix(security): remediate base image back to hardened alpine-slim"
+git push origin main
+
+(In Jenkins, trigger Build #3 -> Pipeline returns to full GREEN SUCCESS).
+
+(Clean up deployed container when finished):
+docker rm -f web-app
+
+================================================================================
+                   EXPERIMENT 05 EXECUTION SUCCESSFULLY COMPLETED
+================================================================================

@@ -1,0 +1,36 @@
+# ==============================================================================
+# Hardened Web App Dockerfile - NGINX Unprivileged / Minimal Attack Surface
+# SAKEC DevSecOps Lab (CSLOR2VS301) - Experiment 5
+# Student: Yash Waghdhare | Workstation: SAKEC-CYBER-PC11
+# ==============================================================================
+
+# Use official lightweight Alpine-based NGINX unprivileged image to eliminate root execution risks
+FROM nginxinc/nginx-unprivileged:1.27-alpine
+
+# Set maintainer metadata
+LABEL maintainer="yash.waghdhare@sakec.ac.in" \
+      course="CSLOR2VS301-DevSecOps" \
+      experiment="Exp-05-Trivy-Docker-Security" \
+      version="1.0.0"
+
+# Set working directory inside container
+WORKDIR /usr/share/nginx/html
+
+# Clean default configuration and files
+RUN rm -rf ./*
+
+# Copy portfolio static web assets into unprivileged webroot
+COPY --chown=nginx:nginx index.html ./index.html
+COPY --chown=nginx:nginx contact.html ./contact.html
+COPY --chown=nginx:nginx css/ ./css/
+COPY --chown=nginx:nginx images/ ./images/
+
+# Configure default non-root port (unprivileged user runs on port 8080 by default)
+EXPOSE 8080
+
+# Healthcheck to enable automated container self-healing and smoke testing
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+  CMD wget --quiet --tries=1 --spider http://localhost:8080/ || exit 1
+
+# Launch NGINX in foreground
+CMD ["nginx", "-g", "daemon off;"]

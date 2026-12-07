@@ -1,0 +1,83 @@
+// ==============================================================================
+// DevSecOps Security Pipeline as Code (Jenkinsfile)
+// SAKEC Department of Cyber Security - Semester V
+// Experiment 5: Continuous Security Scanning & Automated Quality Gates
+// Student: Yash Waghdhare | Workstation: SAKEC-CYBER-PC11
+// ==============================================================================
+
+pipeline {
+    agent any
+
+    environment {
+        APP_NAME       = 'web-app'
+        IMAGE_NAME     = "web-app:${BUILD_NUMBER}"
+        TARGET_PORT    = '8081'
+        CONTAINER_PORT = '8080'
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                echo '>>> [STAGE 1] Fetching verified source repository from GitHub...'
+                checkout scm
+            }
+        }
+
+        stage('Source Scan (Trivy)') {
+            steps {
+                echo '>>> [STAGE 2] Executing static filesystem vulnerability and secret scanning...'
+                bat 'trivy fs --scanners vuln,secret --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 .'
+            }
+        }
+
+        stage('Build Image') {
+            steps {
+                echo ">>> [STAGE 3] Building hardened container image: ${IMAGE_NAME}..."
+                bat "docker build -t ${IMAGE_NAME} ."
+            }
+        }
+
+        stage('Image Scan (Trivy)') {
+            steps {
+                echo ">>> [STAGE 4] Executing Trivy container image security scan on ${IMAGE_NAME}..."
+                bat "trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 ${IMAGE_NAME}"
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                echo ">>> [STAGE 5] Deploying hardened containerized instance to port ${TARGET_PORT}..."
+                bat "docker rm -f %APP_NAME% 2>nul || ver >nul"
+                bat "docker run -d --name %APP_NAME% -p %TARGET_PORT%:%CONTAINER_PORT% %IMAGE_NAME%"
+            }
+        }
+
+        stage('Smoke Test') {
+            steps {
+                echo '>>> [STAGE 6] Verifying endpoint availability and HTTP response status...'
+                bat "curl -f -s -o nul http://localhost:%TARGET_PORT% || (echo [ERROR] Smoke test failed! && exit 1)"
+                echo "Application live and healthy at http://localhost:${TARGET_PORT}"
+            }
+        }
+
+        stage('Scan Report') {
+            steps {
+                echo '>>> [STAGE 7] Generating structured Trivy JSON compliance artifact...'
+                bat "trivy image --format json --output trivy-deployed.json ${IMAGE_NAME}"
+                archiveArtifacts artifacts: 'trivy-deployed.json', fingerprint: true
+            }
+        }
+    }
+
+    post {
+        always {
+            echo 'Pipeline execution cycle concluded. Telemetry logged.'
+        }
+        success {
+            echo ">>> DevSecOps Pipeline Passed! All quality gates satisfied. ${IMAGE_NAME} deployed successfully."
+        }
+        failure {
+            echo '>>> [SECURITY ALERT] Pipeline execution failed! Build stopped at quality gate. Deployment aborted.'
+        }
+    }
+}

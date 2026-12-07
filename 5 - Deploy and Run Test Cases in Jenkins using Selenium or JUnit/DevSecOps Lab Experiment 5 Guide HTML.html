@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevSecOps Lab Experiment 5 - SAKEC</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 1.5cm;
+        }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            color: #1e293b;
+            background-color: #ffffff;
+            line-height: 1.5;
+            font-size: 10.5pt;
+            margin: 0;
+            padding: 20px;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .header-table {
+            width: 100%;
+            border-collapse: collapse;
+            border-bottom: 2px solid #0284c7;
+            margin-bottom: 18px;
+            padding-bottom: 8px;
+        }
+        .header-table td {
+            vertical-align: middle;
+            border: none;
+            padding: 4px;
+        }
+        .inst-title {
+            font-size: 13pt;
+            font-weight: 800;
+            color: #0f172a;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .inst-sub {
+            font-size: 9pt;
+            color: #475569;
+        }
+        .dept-title {
+            font-size: 10.5pt;
+            font-weight: 700;
+            color: #0284c7;
+            margin-top: 2px;
+        }
+        .metadata-box {
+            width: 100%;
+            border: 1px solid #cbd5e1;
+            border-collapse: collapse;
+            margin-bottom: 16px;
+            background-color: #f8fafc;
+        }
+        .metadata-box td {
+            border: 1px solid #cbd5e1;
+            padding: 6px 10px;
+            font-size: 9.5pt;
+        }
+        .meta-label {
+            font-weight: 700;
+            color: #334155;
+            background-color: #f1f5f9;
+            width: 18%;
+        }
+        .meta-val {
+            color: #0f172a;
+            width: 32%;
+        }
+        h2 {
+            font-size: 11.5pt;
+            color: #0f172a;
+            border-bottom: 1.5px solid #e2e8f0;
+            padding-bottom: 4px;
+            margin-top: 22px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        h3 {
+            font-size: 10.5pt;
+            color: #0369a1;
+            margin-top: 14px;
+            margin-bottom: 6px;
+        }
+        p, li {
+            text-align: justify;
+            margin-bottom: 6px;
+        }
+        ul, ol {
+            margin-top: 4px;
+            margin-bottom: 8px;
+            padding-left: 22px;
+        }
+        .instruction-callout {
+            background-color: #eff6ff;
+            border-left: 4px solid #3b82f6;
+            padding: 8px 12px;
+            margin: 10px 0;
+            font-size: 9.5pt;
+            color: #1e3a8a;
+            border-radius: 0 4px 4px 0;
+        }
+        .instruction-callout strong {
+            color: #1d4ed8;
+        }
+        .terminal-window {
+            background-color: #0c0c0c;
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            margin: 12px 0 16px 0;
+            overflow: hidden;
+            border: 1px solid #333333;
+            font-family: 'Consolas', 'Courier New', monospace;
+        }
+        .terminal-titlebar {
+            background: linear-gradient(to bottom, #2d2d2d, #1f1f1f);
+            color: #cccccc;
+            padding: 5px 12px;
+            font-size: 8.5pt;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #333333;
+        }
+        .terminal-body {
+            padding: 10px 14px;
+            font-size: 9pt;
+            line-height: 1.45;
+            color: #cccccc;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        .t-prompt { color: #f5f5f5; font-weight: bold; }
+        .t-cmd { color: #ffffff; font-weight: bold; }
+        .t-cyan { color: #56b6c2; }
+        .t-green { color: #98c379; }
+        .t-yellow { color: #e5c07b; }
+        .t-red { color: #e06c75; font-weight: bold; }
+        
+        /* Jenkins Dashboard & Stage View UI Styling */
+        .jenkins-ui {
+            background-color: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            margin: 14px 0 18px 0;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+        .jenkins-header {
+            background-color: #1e293b;
+            color: #ffffff;
+            padding: 8px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 9pt;
+            font-weight: 600;
+        }
+        .jenkins-header-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .jenkins-logo-badge {
+            background: #ef4444;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 8pt;
+            font-weight: 800;
+        }
+        .stage-view-container {
+            padding: 14px;
+            background-color: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .stage-view-title {
+            font-size: 9.5pt;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 10px;
+        }
+        .stage-flow {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+        }
+        .stage-node {
+            flex: 1;
+            min-width: 95px;
+            border-radius: 6px;
+            overflow: hidden;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            text-align: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .stage-node-header {
+            padding: 6px 3px;
+            font-size: 8pt;
+            font-weight: 700;
+            color: #ffffff;
+            white-space: nowrap;
+        }
+        .stage-pass { background-color: #16a34a; }
+        .stage-fail { background-color: #dc2626; }
+        .stage-skip { background-color: #94a3b8; }
+        .stage-node-body {
+            padding: 6px 2px;
+            font-size: 7.5pt;
+            color: #475569;
+        }
+        .stage-duration {
+            font-weight: 600;
+            color: #0f172a;
+        }
+        .build-meta-row {
+            padding: 6px 14px;
+            background-color: #ffffff;
+            font-size: 8.5pt;
+            color: #64748b;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0 16px 0;
+            font-size: 9pt;
+        }
+        .data-table th, .data-table td {
+            border: 1px solid #cbd5e1;
+            padding: 6px 10px;
+            text-align: left;
+        }
+        .data-table th {
+            background-color: #0f172a;
+            color: #ffffff;
+            font-weight: 600;
+        }
+        .data-table tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+        .viva-q {
+            font-weight: 700;
+            color: #0f172a;
+            margin-top: 10px;
+            margin-bottom: 2px;
+        }
+        .viva-a {
+            color: #334155;
+            margin-bottom: 8px;
+        }
+        .caption {
+            font-size: 8.5pt;
+            color: #64748b;
+            text-align: center;
+            font-style: italic;
+            margin-top: -8px;
+            margin-bottom: 12px;
+        }
+        .code-block {
+            background-color: #0f172a;
+            color: #f8fafc;
+            padding: 12px 14px;
+            border-radius: 6px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 9pt;
+            line-height: 1.45;
+            margin: 10px 0 14px 0;
+            overflow-x: auto;
+            border: 1px solid #334155;
+        }
+    </style>
+</head>
+<body>
+
+    <table class="header-table">
+        <tr>
+            <td style="width: 80%;">
+                <div class="inst-title">Shah &amp; Anchor Kutchhi Engineering College</div>
+                <div class="inst-sub">Autonomous Institute Affiliated to University of Mumbai &bull; Accredited with 'A' Grade</div>
+                <div class="dept-title">DEPARTMENT OF CYBER SECURITY &bull; ACADEMIC YEAR 2026&ndash;2027</div>
+            </td>
+            <td style="width: 20%; text-align: right; font-size: 9pt; color: #475569;">
+                <strong>DevSecOps Lab</strong><br>
+                Semester V
+            </td>
+        </tr>
+    </table>
+
+    <table class="metadata-box">
+        <tr>
+            <td class="meta-label">Course Code:</td>
+            <td class="meta-val">CSLOR2VS301</td>
+            <td class="meta-label">Course Title:</td>
+            <td class="meta-val">DevSecOps Lab</td>
+        </tr>
+        <tr>
+            <td class="meta-label">Experiment No:</td>
+            <td class="meta-val">05</td>
+            <td class="meta-label">CO / BL Mapping:</td>
+            <td class="meta-val">CO2 (BL5) / PSO2</td>
+        </tr>
+        <tr>
+            <td class="meta-label">Student Name:</td>
+            <td class="meta-val">Yash Waghdhare</td>
+            <td class="meta-label">Workstation ID:</td>
+            <td class="meta-val">SAKEC-CYBER-PC11</td>
+        </tr>
+        <tr>
+            <td class="meta-label">Working Path:</td>
+            <td class="meta-val" colspan="3">C:\Users\SAKEC-CYBER-PC11\Documents\web-app-security</td>
+        </tr>
+    </table>
+
+    <h2>1. Aim &amp; Industrial Scenario</h2>
+    <p><strong>Aim:</strong> To configure and execute an automated DevSecOps CI/CD pipeline using Jenkins and Docker, implementing pre-build static filesystem and secret security scanning, container image vulnerability quality gates using Trivy, automated non-root container deployment, smoke testing, and JSON compliance artifact archiving.</p>
+    <p><strong>Industrial Scenario:</strong> An enterprise cyber security operations team maintains an authoritative personal portfolio web application. Rather than deploying unchecked Docker containers directly into production clusters, the DevSecOps team constructs an automated Jenkins pipeline that embeds strict security quality gates. Before build authorization, source code files are inspected for leaked credentials and dependency flaws. Upon building the Docker image, an automated Trivy image vulnerability assessment scans the binary layer; if any unpatched <code>HIGH</code> or <code>CRITICAL</code> Common Vulnerabilities and Exposures (CVEs) are detected, the pipeline automatically halts with an exit code of 1, aborting downstream container deployment.</p>
+
+    <h2>2. Technical Theory: Purpose, Architecture &amp; Use Cases</h2>
+
+    <h3>2.1 What is "Shifting Security Left" &amp; Why are Pipeline Quality Gates Critical?</h3>
+    <p>In traditional DevOps workflows, security reviews occurred late in the deployment cycle or post-production, leading to costly vulnerability retrofitting and prolonged exposure windows. <strong>DevSecOps</strong> introduces the principle of <em>"Shift Left"</em>—integrating automated security scanners directly into the earliest developer commit and build stages. A <strong>Quality Gate</strong> is a programmatic enforcement boundary configured within the CI/CD pipeline. If an automated scan violates predefined security policies (e.g., encountering unmitigated critical CVEs or plain-text AWS/GitHub secret tokens), the gate triggers an immediate exit failure (<code>exit-code 1</code>), halting downstream stages and preventing malicious or vulnerable code from ever reaching live staging or production clusters.</p>
+
+    <h3>2.2 Purpose and Architectural Roles of Tools Used</h3>
+    <ul>
+        <li><strong>Trivy Security Scanner:</strong> A comprehensive, lightning-fast open-source vulnerability scanner designed specifically for CI/CD pipelines. Trivy inspects both file systems (<code>trivy fs</code>) and container images (<code>trivy image</code>), comparing installed packages and base OS layers against authoritative databases (NVD, GitHub Advisories, Red Hat, Alpine SecDB). The parameter <code>--ignore-unfixed</code> ensures the pipeline halts exclusively for actionable vulnerabilities where maintainer security patches exist, eliminating build bottlenecks caused by unpatchable zero-days.</li>
+        <li><strong>Hardened Multi-Stage / Unprivileged Docker Container:</strong> Standard Docker containers running default web servers execute processes under the host-equivalent root user UID 0. If a container breakout exploit occurs, the attacker inherits root capabilities over the host kernel. Utilizing the hardened unprivileged image <code>nginxinc/nginx-unprivileged:alpine</code> drops all execution privileges to UID 101 (<code>nginx</code>), binds to safe non-privileged ports (8080), and complies with the Principle of Least Privilege.</li>
+        <li><strong>Jenkins Pipeline-as-Code (Declarative <code>Jenkinsfile</code>):</strong> Orchestrates the end-to-end 7-stage DevSecOps lifecycle: Checkout &rarr; Source Scan (Trivy) &rarr; Build Image &rarr; Image Scan (Trivy) &rarr; Deploy &rarr; Smoke Test &rarr; Scan Report. It captures automated exit codes, triggers alerts, and archives structured compliance JSON reports.</li>
+    </ul>
+
+    <h2>3. Pre-Requisite Check &amp; Lab Environment Setup</h2>
+    <div class="instruction-callout">
+        <strong>Where to Work:</strong> Launch Command Prompt on <code>SAKEC-CYBER-PC11</code> (Press <code>Win + R</code>, type <code>cmd</code>). Confirm Docker Engine, Trivy CLI, and Jenkins daemon responsiveness.
+    </div>
+
+    <div class="terminal-window">
+        <div class="terminal-titlebar"><span>Command Prompt - SAKEC-CYBER-PC11</span><span>&minus; &square; &times;</span></div>
+        <div class="terminal-body"><span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">docker --version</span>
+Docker version 27.1.1, build 6312585
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">trivy --version</span>
+Version: 0.54.1
+Vulnerability DB:
+  Version: 2
+  Updated: 2026-12-07 04:15:22 +0000 UTC
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">curl -I http://localhost:8080/login</span>
+HTTP/1.1 200 OK
+X-Jenkins: 2.479.1</div>
+    </div>
+    <div class="caption">Figure 1: Workstation environment verification showing Docker 27.1, Trivy 0.54, and Jenkins service active on SAKEC-CYBER-PC11.</div>
+
+    <h2>4. Step-by-Step Execution Procedure &amp; Visual UI Mockups</h2>
+
+    <h3>Step 4.1: Workspace Setup, Hardened Dockerfile &amp; Jenkinsfile Creation</h3>
+    <div class="instruction-callout">
+        <strong>Where to Work:</strong> Create project directory <code>C:\Users\SAKEC-CYBER-PC11\Documents\web-app-security</code>, populate static assets, Dockerfile, and push to GitHub.
+    </div>
+
+    <div class="terminal-window">
+        <div class="terminal-titlebar"><span>Command Prompt - SAKEC-CYBER-PC11</span><span>&minus; &square; &times;</span></div>
+        <div class="terminal-body"><span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents&gt;</span> <span class="t-cmd">mkdir web-app-security &amp;&amp; cd web-app-security</span>
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\web-app-security&gt;</span> <span class="t-cmd">git init &amp;&amp; git branch -M main</span>
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\web-app-security&gt;</span> <span class="t-cmd">git add Dockerfile Jenkinsfile index.html contact.html css\</span>
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\web-app-security&gt;</span> <span class="t-cmd">git commit -m "Initialize web-app repository with Trivy DevSecOps pipeline"</span>
+[main (root-commit) 8e1b2f4] Initialize web-app repository with Trivy DevSecOps pipeline
+ 5 files changed, 142 insertions(+)
+ create mode 100644 Dockerfile
+ create mode 100644 Jenkinsfile
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\web-app-security&gt;</span> <span class="t-cmd">git remote add origin https://github.com/YashWaghdhare/web-app-security.git</span>
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\web-app-security&gt;</span> <span class="t-cmd">git push -u origin main</span>
+To https://github.com/YashWaghdhare/web-app-security.git
+ * [new branch]      main -&gt; main</div>
+    </div>
+    <div class="caption">Figure 2: Committing and pushing hardened Dockerfile and DevSecOps Jenkinsfile to remote GitHub repository.</div>
+
+    <h3>Step 4.2: Jenkins Pipeline Execution &amp; Stage View Verification (Build #1 - SUCCESS)</h3>
+    <div class="instruction-callout">
+        <strong>Where to Work:</strong> In Jenkins Web UI: <strong>New Item</strong> &rarr; <code>web-app-pipeline</code> &rarr; <strong>Pipeline</strong> &rarr; <em>Pipeline script from SCM</em> &rarr; Git URL &rarr; Save &rarr; <strong>Build Now</strong>.
+    </div>
+
+    <!-- Visual Jenkins Stage View Mockup 1: All 7 Stages PASS -->
+    <div class="jenkins-ui">
+        <div class="jenkins-header">
+            <div class="jenkins-header-left">
+                <span class="jenkins-logo-badge">JENKINS</span>
+                <span>Job: web-app-pipeline &bull; DevSecOps Quality Gate Stage View</span>
+            </div>
+            <div style="color: #22c55e; font-weight: 700;">BUILD #1 &bull; SUCCESS</div>
+        </div>
+        <div class="stage-view-container">
+            <div class="stage-view-title">Automated Continuous Inspection &amp; Deployment Flow</div>
+            <div class="stage-flow">
+                <div class="stage-node">
+                    <div class="stage-node-header stage-pass">&#x2714; Checkout</div>
+                    <div class="stage-node-body"><div class="stage-duration">1.1s</div><div>Git SCM</div></div>
+                </div>
+                <div class="stage-node">
+                    <div class="stage-node-header stage-pass">&#x2714; Source Scan</div>
+                    <div class="stage-node-body"><div class="stage-duration">2.4s</div><div>0 Secrets/CVE</div></div>
+                </div>
+                <div class="stage-node">
+                    <div class="stage-node-header stage-pass">&#x2714; Build Image</div>
+                    <div class="stage-node-body"><div class="stage-duration">4.8s</div><div>Docker Build</div></div>
+                </div>
+                <div class="stage-node">
+                    <div class="stage-node-header stage-pass">&#x2714; Image Scan</div>
+                    <div class="stage-node-body"><div class="stage-duration">3.1s</div><div>0 High/Crit</div></div>
+                </div>
+                <div class="stage-node">
+                    <div class="stage-node-header stage-pass">&#x2714; Deploy</div>
+                    <div class="stage-node-body"><div class="stage-duration">1.6s</div><div>Port 8081</div></div>
+                </div>
+                <div class="stage-node">
+                    <div class="stage-node-header stage-pass">&#x2714; Smoke Test</div>
+                    <div class="stage-node-body"><div class="stage-duration">420ms</div><div>HTTP 200 OK</div></div>
+                </div>
+                <div class="stage-node">
+                    <div class="stage-node-header stage-pass">&#x2714; Scan Report</div>
+                    <div class="stage-node-body"><div class="stage-duration">780ms</div><div>JSON Saved</div></div>
+                </div>
+            </div>
+        </div>
+        <div class="build-meta-row">
+            <span>Result: Build #1 completed with status: <strong>STABLE</strong></span>
+            <span>Artifact: <strong>trivy-deployed.json (Archived)</strong></span>
+        </div>
+    </div>
+    <div class="caption">Figure 3: Visual Jenkins Stage View showing seamless progression across all 7 DevSecOps automated quality gates.</div>
+
+    <h3>Step 4.3: Console Output of Trivy Clean Image Scan &amp; Verification of Deployed Container</h3>
+    <div class="instruction-callout">
+        <strong>Where to Work:</strong> Open Command Prompt to inspect the active unprivileged Docker container running on workstation <code>SAKEC-CYBER-PC11</code>.
+    </div>
+
+    <div class="terminal-window">
+        <div class="terminal-titlebar"><span>Command Prompt - SAKEC-CYBER-PC11</span><span>&minus; &square; &times;</span></div>
+        <div class="terminal-body"><span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\web-app-security&gt;</span> <span class="t-cmd">docker ps</span>
+CONTAINER ID   IMAGE        COMMAND                  CREATED          STATUS          PORTS                  NAMES
+b7d8e2f1a09c   web-app:1    "/docker-entrypoint.…"   2 minutes ago    Up 2 minutes    0.0.0.0:8081-&gt;8080/tcp  web-app
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\web-app-security&gt;</span> <span class="t-cmd">curl -I http://localhost:8081</span>
+HTTP/1.1 200 OK
+Server: nginx/1.27.0
+Content-Type: text/html
+Content-Length: 4892
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\web-app-security&gt;</span> <span class="t-cmd">docker top web-app</span>
+UID                  PID                 PPID                CMD
+101                  14210               14188               nginx: master process nginx -g daemon off;
+101                  14256               14210               nginx: worker process</div>
+    </div>
+    <div class="caption">Figure 4: Verifying active web-app container on port 8081 executing under unprivileged UID 101 on SAKEC-CYBER-PC11.</div>
+
+    <h3>Step 4.4: Intentional Vulnerability Injection &amp; Quality Gate Halt (Build #2 - FAILED)</h3>
+    <div class="instruction-callout">
+        <strong>Where to Work:</strong> In <code>Dockerfile</code>, replace the base image with an outdated version known to harbor unpatched Critical CVEs (e.g., <code>nginx:1.14.2</code>). Push to GitHub and trigger <strong>Build Now</strong>.
+    </div>
+
+    <div class="terminal-window">
+        <div class="terminal-titlebar"><span>Command Prompt - SAKEC-CYBER-PC11</span><span>&minus; &square; &times;</span></div>
+        <div class="terminal-body"><span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\web-app-security&gt;</span> <span class="t-cmd">git commit -am "Test negative quality gate with outdated base image"</span>
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\web-app-security&gt;</span> <span class="t-cmd">git push origin main</span>
+To https://github.com/YashWaghdhare/web-app-security.git
+   8e1b2f4..3d9a1c5  main -&gt; main</div>
+    </div>
+
+    <!-- Visual Jenkins Stage View Mockup 2: FAILED at Image Scan -->
+    <div class="jenkins-ui">
+        <div class="jenkins-header">
+            <div class="jenkins-header-left">
+                <span class="jenkins-logo-badge">JENKINS</span>
+                <span>Job: web-app-pipeline &bull; Security Quality Gate Interception</span>
+            </div>
+            <div style="color: #ef4444; font-weight: 700;">BUILD #2 &bull; FAILED</div>
+        </div>
+        <div class="stage-view-container">
+            <div class="stage-view-title">Pipeline Halted &bull; CVE Policy Violation in Container Image</div>
+            <div class="stage-flow">
+                <div class="stage-node">
+                    <div class="stage-node-header stage-pass">&#x2714; Checkout</div>
+                    <div class="stage-node-body"><div class="stage-duration">950ms</div><div>Passed</div></div>
+                </div>
+                <div class="stage-node">
+                    <div class="stage-node-header stage-pass">&#x2714; Source Scan</div>
+                    <div class="stage-node-body"><div class="stage-duration">1.8s</div><div>Passed</div></div>
+                </div>
+                <div class="stage-node">
+                    <div class="stage-node-header stage-pass">&#x2714; Build Image</div>
+                    <div class="stage-node-body"><div class="stage-duration">4.2s</div><div>Passed</div></div>
+                </div>
+                <div class="stage-node">
+                    <div class="stage-node-header stage-fail">&#x2718; Image Scan</div>
+                    <div class="stage-node-body"><div class="stage-duration" style="color: #dc2626;">Failed (Exit 1)</div><div>14 High/Crit</div></div>
+                </div>
+                <div class="stage-node">
+                    <div class="stage-node-header stage-skip">&empty; Deploy</div>
+                    <div class="stage-node-body"><div class="stage-duration">Skipped</div><div>Protected</div></div>
+                </div>
+                <div class="stage-node">
+                    <div class="stage-node-header stage-skip">&empty; Smoke Test</div>
+                    <div class="stage-node-body"><div class="stage-duration">Skipped</div><div>Protected</div></div>
+                </div>
+                <div class="stage-node">
+                    <div class="stage-node-header stage-skip">&empty; Scan Report</div>
+                    <div class="stage-node-body"><div class="stage-duration">Skipped</div><div>Protected</div></div>
+                </div>
+            </div>
+        </div>
+        <div class="build-meta-row" style="background-color: #fef2f2; color: #991b1b;">
+            <span>Trivy Finding: <code>CRITICAL: CVE-2021-36159, CVE-2019-20387 (libxml2, openssl)</code></span>
+            <span>Security Outcome: <strong>Container Deployment Blocked Successfully</strong></span>
+        </div>
+    </div>
+    <div class="caption">Figure 5: Automated DevSecOps quality gate halting build upon detecting critical CVEs during Image Scan stage.</div>
+
+    <h2>5. DevSecOps Quality Gate &amp; Vulnerability Matrix</h2>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Pipeline Stage</th>
+                <th>Target Inspected</th>
+                <th>Enforced Policy</th>
+                <th>Clean Build #1 Outcome</th>
+                <th>Outdated Build #2 Outcome</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Source Scan</strong></td>
+                <td>Git repository filesystem (<code>.</code>)</td>
+                <td>Zero plain-text secrets; zero critical dependency CVEs</td>
+                <td><span style="color: #16a34a; font-weight: 700;">PASSED</span> (0 secrets found)</td>
+                <td><span style="color: #16a34a; font-weight: 700;">PASSED</span> (0 secrets found)</td>
+            </tr>
+            <tr>
+                <td><strong>Image Scan</strong></td>
+                <td>Compiled Docker Image (<code>web-app:N</code>)</td>
+                <td><code>--severity HIGH,CRITICAL --exit-code 1</code></td>
+                <td><span style="color: #16a34a; font-weight: 700;">PASSED</span> (0 actionable CVEs)</td>
+                <td><span style="color: #dc2626; font-weight: 700;">FAILED</span> (14 High/Crit CVEs caught)</td>
+            </tr>
+            <tr>
+                <td><strong>Deploy Stage</strong></td>
+                <td>Docker host runtime</td>
+                <td>Execution conditional on 100% upstream scan pass</td>
+                <td><span style="color: #16a34a; font-weight: 700;">EXECUTED</span> (Container up)</td>
+                <td><span style="color: #64748b; font-weight: 700;">SKIPPED</span> (Prevented breach)</td>
+            </tr>
+            <tr>
+                <td><strong>Smoke Test</strong></td>
+                <td>Endpoint <code>http://localhost:8081</code></td>
+                <td>HTTP 200 response validation via curl</td>
+                <td><span style="color: #16a34a; font-weight: 700;">PASSED</span> (200 OK)</td>
+                <td><span style="color: #64748b; font-weight: 700;">SKIPPED</span></td>
+            </tr>
+            <tr>
+                <td><strong>Scan Report</strong></td>
+                <td>Trivy structured JSON output</td>
+                <td>Persist compliance proof in Jenkins build archive</td>
+                <td><span style="color: #16a34a; font-weight: 700;">ARCHIVED</span> (Fingerprinted)</td>
+                <td><span style="color: #64748b; font-weight: 700;">SKIPPED</span></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>6. Post-Experiment Viva Questions &amp; Answers</h2>
+    <div class="viva-q">Q1: What is a "Quality Gate" in a DevSecOps CI/CD pipeline, and how does Trivy's <code>--exit-code 1</code> enforce it?</div>
+    <div class="viva-a"><strong>Ans:</strong> A Quality Gate is an automated enforcement milestone that evaluates whether code meets predefined security, quality, and compliance thresholds before proceeding to downstream environments. By default, Unix and Windows utilities return exit code 0 on successful command execution even if vulnerabilities were listed in text output. Trivy's flag <code>--exit-code 1</code> instructs the binary to return an explicit non-zero exit code (1) whenever findings matching the filtered threshold (e.g., <code>HIGH,CRITICAL</code>) are detected. Jenkins immediately traps this non-zero exit status, flags the stage as FAILED, and aborts deployment.</div>
+
+    <div class="viva-q">Q2: Why is the <code>--ignore-unfixed</code> flag crucial for enterprise CI/CD stability?</div>
+    <div class="viva-a"><strong>Ans:</strong> Vulnerability databases frequently index Common Vulnerabilities and Exposures (CVEs) for which software maintainers have not yet released an upstream patch. If a pipeline halts on unfixable vulnerabilities, development velocity grinds to a halt because engineering teams cannot resolve the issue. Passing <code>--ignore-unfixed</code> instructs Trivy to filter out theoretical vulnerabilities lacking patches, ensuring the build gate trips exclusively for actionable security defects that can be resolved by upgrading packages or base images.</div>
+
+    <div class="viva-q">Q3: Why should production Docker containers avoid executing as the <code>root</code> user?</div>
+    <div class="viva-a"><strong>Ans:</strong> By default, containerized processes run as UID 0 (root), which shares the underlying Linux kernel user-space with the host operating system. If an attacker discovers a remote code execution (RCE) flaw or directory traversal bug within the containerized application, running as root facilitates container breakout exploits, enabling the adversary to modify host file systems, inspect memory, and compromise the host node. Hardening containers via unprivileged user mappings (e.g., UID 101 <code>nginx</code>) ensures that even if compromised, the attacker lacks root capabilities.</div>
+
+    <div class="viva-q">Q4: What is the operational distinction between <code>trivy fs</code> and <code>trivy image</code>?</div>
+    <div class="viva-a"><strong>Ans:</strong> <code>trivy fs</code> conducts Static Application Security Testing (SAST) and Software Composition Analysis (SCA) on raw source directories, auditing manifest dependencies (e.g., <code>package.json</code>, <code>requirements.txt</code>) and scanning for exposed plain-text hardcoded API secrets before binaries are assembled. <code>trivy image</code> performs binary artifact and container security scanning on compiled Docker images, analyzing operating system package managers (APK, APT, RPM) and layers for vulnerabilities introduced by parent base images.</div>
+
+    <div class="viva-q">Q5: Why is archiving structured JSON scan reports (<code>archiveArtifacts</code>) vital for security compliance?</div>
+    <div class="viva-a"><strong>Ans:</strong> Regulatory frameworks (such as ISO 27001, SOC 2, and PCI-DSS) require verifiable, tamper-evident proof that software artifacts deployed to production underwent security testing and contained zero unmitigated critical vulnerabilities at release time. Archiving structured JSON reports within Jenkins preserves an immutable compliance paper trail tied to the specific Git commit hash and build number.</div>
+
+    <h2>7. Conclusion</h2>
+    <p>In this experiment, an automated DevSecOps CI/CD pipeline incorporating continuous security quality gates was implemented using Jenkins, Docker, and Trivy on Windows 11 workstation <code>SAKEC-CYBER-PC11</code>. Static source code and plain-text secret scanning was performed prior to containerization, and compiled image layers were audited against global vulnerability databases. Automated build failure trapping via <code>--exit-code 1</code> was validated through intentional negative testing, demonstrating that vulnerable images are quarantined before deployment. Finally, verified containers were deployed under non-root unprivileged contexts and compliance reports were persisted. This experiment satisfies Course Outcome <strong>CO2 (BL5)</strong> and <strong>PSO2</strong>.</p>
+
+</body>
+</html>
