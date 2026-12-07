@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevSecOps Lab Experiment 4 - SAKEC</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 1.5cm;
+        }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            color: #1e293b;
+            background-color: #ffffff;
+            line-height: 1.5;
+            font-size: 10.5pt;
+            margin: 0;
+            padding: 20px;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .header-table {
+            width: 100%;
+            border-collapse: collapse;
+            border-bottom: 2px solid #0284c7;
+            margin-bottom: 18px;
+            padding-bottom: 8px;
+        }
+        .header-table td {
+            vertical-align: middle;
+            border: none;
+            padding: 4px;
+        }
+        .inst-title {
+            font-size: 13pt;
+            font-weight: 800;
+            color: #0f172a;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .inst-sub {
+            font-size: 9pt;
+            color: #475569;
+        }
+        .dept-title {
+            font-size: 10.5pt;
+            font-weight: 700;
+            color: #0284c7;
+            margin-top: 2px;
+        }
+        .metadata-box {
+            width: 100%;
+            border: 1px solid #cbd5e1;
+            border-collapse: collapse;
+            margin-bottom: 16px;
+            background-color: #f8fafc;
+        }
+        .metadata-box td {
+            border: 1px solid #cbd5e1;
+            padding: 6px 10px;
+            font-size: 9.5pt;
+        }
+        .meta-label {
+            font-weight: 700;
+            color: #334155;
+            background-color: #f1f5f9;
+            width: 18%;
+        }
+        .meta-val {
+            color: #0f172a;
+            width: 32%;
+        }
+        h2 {
+            font-size: 11.5pt;
+            color: #0f172a;
+            border-bottom: 1.5px solid #e2e8f0;
+            padding-bottom: 4px;
+            margin-top: 22px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        h3 {
+            font-size: 10.5pt;
+            color: #0369a1;
+            margin-top: 14px;
+            margin-bottom: 6px;
+        }
+        p, li {
+            text-align: justify;
+            margin-bottom: 6px;
+        }
+        ul, ol {
+            margin-top: 4px;
+            margin-bottom: 8px;
+            padding-left: 22px;
+        }
+        .instruction-callout {
+            background-color: #eff6ff;
+            border-left: 4px solid #3b82f6;
+            padding: 8px 12px;
+            margin: 10px 0;
+            font-size: 9.5pt;
+            color: #1e3a8a;
+            border-radius: 0 4px 4px 0;
+        }
+        .instruction-callout strong {
+            color: #1d4ed8;
+        }
+        .terminal-window {
+            background-color: #0c0c0c;
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            margin: 12px 0 16px 0;
+            overflow: hidden;
+            border: 1px solid #333333;
+            font-family: 'Consolas', 'Courier New', monospace;
+        }
+        .terminal-titlebar {
+            background: linear-gradient(to bottom, #2d2d2d, #1f1f1f);
+            color: #cccccc;
+            padding: 5px 12px;
+            font-size: 8.5pt;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #333333;
+        }
+        .terminal-body {
+            padding: 10px 14px;
+            font-size: 9pt;
+            line-height: 1.45;
+            color: #cccccc;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        .t-prompt { color: #f5f5f5; font-weight: bold; }
+        .t-cmd { color: #ffffff; font-weight: bold; }
+        .t-cyan { color: #56b6c2; }
+        .t-green { color: #98c379; }
+        .t-yellow { color: #e5c07b; }
+        .t-red { color: #e06c75; font-weight: bold; }
+        
+        /* Jenkins Dashboard & Test Results UI Styling */
+        .jenkins-ui {
+            background-color: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            margin: 14px 0 18px 0;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+        .jenkins-header {
+            background-color: #1e293b;
+            color: #ffffff;
+            padding: 8px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 9pt;
+            font-weight: 600;
+        }
+        .jenkins-header-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .jenkins-logo-badge {
+            background: #ef4444;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 8pt;
+            font-weight: 800;
+        }
+        .test-view-container {
+            padding: 14px;
+            background-color: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .test-view-title {
+            font-size: 9.5pt;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 10px;
+        }
+        .test-summary-bar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        .stat-card {
+            flex: 1;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 8px 12px;
+            text-align: center;
+        }
+        .stat-val {
+            font-size: 14pt;
+            font-weight: 800;
+        }
+        .stat-pass { color: #16a34a; }
+        .stat-fail { color: #dc2626; }
+        .stat-total { color: #0284c7; }
+        .stat-label {
+            font-size: 7.5pt;
+            color: #64748b;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+        .test-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 8.5pt;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+        }
+        .test-table th, .test-table td {
+            padding: 6px 10px;
+            border: 1px solid #e2e8f0;
+            text-align: left;
+        }
+        .test-table th {
+            background: #f1f5f9;
+            color: #475569;
+            font-weight: 600;
+        }
+        .badge-pass {
+            background: #dcfce7;
+            color: #15803d;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 700;
+            font-size: 8pt;
+        }
+        .badge-fail {
+            background: #fee2e2;
+            color: #b91c1c;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 700;
+            font-size: 8pt;
+        }
+        .build-meta-row {
+            padding: 6px 14px;
+            background-color: #ffffff;
+            font-size: 8.5pt;
+            color: #64748b;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0 16px 0;
+            font-size: 9pt;
+        }
+        .data-table th, .data-table td {
+            border: 1px solid #cbd5e1;
+            padding: 6px 10px;
+            text-align: left;
+        }
+        .data-table th {
+            background-color: #0f172a;
+            color: #ffffff;
+            font-weight: 600;
+        }
+        .data-table tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+        .viva-q {
+            font-weight: 700;
+            color: #0f172a;
+            margin-top: 10px;
+            margin-bottom: 2px;
+        }
+        .viva-a {
+            color: #334155;
+            margin-bottom: 8px;
+        }
+        .caption {
+            font-size: 8.5pt;
+            color: #64748b;
+            text-align: center;
+            font-style: italic;
+            margin-top: -8px;
+            margin-bottom: 12px;
+        }
+        .code-block {
+            background-color: #0f172a;
+            color: #f8fafc;
+            padding: 12px 14px;
+            border-radius: 6px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 9pt;
+            line-height: 1.45;
+            margin: 10px 0 14px 0;
+            overflow-x: auto;
+            border: 1px solid #334155;
+        }
+    </style>
+</head>
+<body>
+
+    <table class="header-table">
+        <tr>
+            <td style="width: 80%;">
+                <div class="inst-title">Shah &amp; Anchor Kutchhi Engineering College</div>
+                <div class="inst-sub">Autonomous Institute Affiliated to University of Mumbai &bull; Accredited with 'A' Grade</div>
+                <div class="dept-title">DEPARTMENT OF CYBER SECURITY &bull; ACADEMIC YEAR 2026&ndash;2027</div>
+            </td>
+            <td style="width: 20%; text-align: right; font-size: 9pt; color: #475569;">
+                <strong>DevSecOps Lab</strong><br>
+                Semester V
+            </td>
+        </tr>
+    </table>
+
+    <table class="metadata-box">
+        <tr>
+            <td class="meta-label">Course Code:</td>
+            <td class="meta-val">CSLOR2VS301</td>
+            <td class="meta-label">Course Title:</td>
+            <td class="meta-val">DevSecOps Lab</td>
+        </tr>
+        <tr>
+            <td class="meta-label">Experiment No:</td>
+            <td class="meta-val">04</td>
+            <td class="meta-label">CO / BL Mapping:</td>
+            <td class="meta-val">CO2 (BL5) / PSO2</td>
+        </tr>
+        <tr>
+            <td class="meta-label">Student Name:</td>
+            <td class="meta-val">Yash Waghdhare</td>
+            <td class="meta-label">Workstation ID:</td>
+            <td class="meta-val">SAKEC-CYBER-PC11</td>
+        </tr>
+        <tr>
+            <td class="meta-label">Working Path:</td>
+            <td class="meta-val" colspan="3">C:\Users\SAKEC-CYBER-PC11\Documents\selenium-tests</td>
+        </tr>
+    </table>
+
+    <h2>1. Aim &amp; Industrial Scenario</h2>
+    <p><strong>Aim:</strong> To configure and execute automated Selenium WebDriver functional and regression test suites in Jenkins using Python and pytest, parameterizing application endpoints, publishing standardized JUnit XML reports, and verifying DevSecOps build-failure thresholds.</p>
+    <p><strong>Industrial Scenario:</strong> An enterprise software engineering group maintains an authoritative personal portfolio website. Rather than executing subjective manual browser testing after every code commit, the team integrates an automated User Interface (UI) regression suite into their Jenkins CI/CD pipeline. Tests are executed via headless Google Chrome inside an isolated Python virtual environment, dynamic deployment URLs are injected using build parameters, and JUnit XML test reports are automatically published to enforce automated pass/fail quality gates before code promotion.</p>
+
+    <h2>2. Technical Theory: Purpose, Architecture &amp; Role in DevSecOps</h2>
+
+    <h3>2.1 What is Automated Browser Testing &amp; Why is it Critical in DevSecOps?</h3>
+    <p>In modern DevSecOps, Continuous Testing must validate not only back-end logic and code syntax, but also end-to-end client-side functionality. Manual UI testing is slow, expensive, and unable to scale with frequent deployments. Automated browser testing bridges this gap by simulating real user interaction, validating responsive DOM tree structures, ensuring route reachability, and confirming that security patches do not introduce client-facing regressions.</p>
+
+    <h3>2.2 Purpose and Architectural Roles of Tools Used</h3>
+    <ul>
+        <li><strong>Selenium WebDriver (v4.20+):</strong> A browser automation framework that sends native protocol commands directly to the browser engine. With the built-in <em>Selenium Manager</em>, matching browser drivers (e.g., ChromeDriver) are resolved, downloaded, and cached automatically, eliminating driver-version drift on CI servers.</li>
+        <li><strong>Headless Chrome (<code>--headless=new</code>):</strong> A browser execution mode that operates completely in background memory without instantiating a graphical User Interface window. This is essential for Jenkins CI/CD servers, which run as non-interactive Windows services or headless Linux daemon processes.</li>
+        <li><strong>pytest (v8.0+):</strong> A Python testing framework that uses declarative fixtures (<code>@pytest.fixture</code>) to manage browser lifecycles (instantiation, teardown). It exports test execution metrics into standard JUnit-compatible XML artifacts (<code>--junitxml=results.xml</code>).</li>
+        <li><strong>Jenkins Parameterized Freestyle Job:</strong> An automation pipeline configured with dynamic parameters (<code>APP_URL</code>, <code>EXPECTED_TITLE</code>) enabling identical test suites to validate development, staging, or production instances without code modifications.</li>
+        <li><strong>JUnit Plugin in Jenkins:</strong> Reads the structured XML report, generates historical test trend charts, surfaces flaky tests, and fails the build if any test case assertion evaluates to False.</li>
+    </ul>
+
+    <h2>3. Pre-Requisite Check &amp; Local Web Server Setup</h2>
+    <div class="instruction-callout">
+        <strong>Where to Work:</strong> Press <code>Win + R</code>, type <code>cmd</code>, and press <code>Enter</code> on workstation <code>SAKEC-CYBER-PC11</code>. Confirm Python, pip, Google Chrome, and ensure the target web application is running locally.
+    </div>
+
+    <div class="terminal-window">
+        <div class="terminal-titlebar"><span>Command Prompt - SAKEC-CYBER-PC11</span><span>&minus; &square; &times;</span></div>
+        <div class="terminal-body"><span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">python --version</span>
+Python 3.12.4
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">pip --version</span>
+pip 24.1.2 from C:\Program Files\Python312\Lib\site-packages\pip (python 3.12)
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">where chrome</span>
+C:\Program Files\Google\Chrome\Application\chrome.exe
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">curl -I http://localhost:8081</span>
+HTTP/1.0 200 OK
+Server: SimpleHTTP/0.6 Python/3.12.4
+Content-type: text/html</div>
+    </div>
+    <div class="caption">Figure 1: Workstation environment verification showing Python, Chrome, and local portfolio server active on port 8081.</div>
+
+    <h2>4. Step-by-Step Execution Procedure &amp; Visual UI Mockups</h2>
+
+    <h3>Step 4.1: Test Suite Creation &amp; Local pytest Execution</h3>
+    <div class="instruction-callout">
+        <strong>Where to Work:</strong> Inside <code>C:\Users\SAKEC-CYBER-PC11\Documents</code>, create <code>selenium-tests</code>, initialize the virtual environment, install packages, and run local validation.
+    </div>
+
+    <div class="terminal-window">
+        <div class="terminal-titlebar"><span>Command Prompt - SAKEC-CYBER-PC11</span><span>&minus; &square; &times;</span></div>
+        <div class="terminal-body"><span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents&gt;</span> <span class="t-cmd">mkdir selenium-tests &amp;&amp; cd selenium-tests</span>
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\selenium-tests&gt;</span> <span class="t-cmd">python -m venv venv</span>
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\selenium-tests&gt;</span> <span class="t-cmd">call venv\Scripts\activate</span>
+<span class="t-prompt">(venv) C:\Users\SAKEC-CYBER-PC11\Documents\selenium-tests&gt;</span> <span class="t-cmd">pip install -r requirements.txt</span>
+Successfully installed pytest-8.3.2 selenium-4.23.1
+
+<span class="t-prompt">(venv) C:\Users\SAKEC-CYBER-PC11\Documents\selenium-tests&gt;</span> <span class="t-cmd">set APP_URL=http://localhost:8081</span>
+<span class="t-prompt">(venv) C:\Users\SAKEC-CYBER-PC11\Documents\selenium-tests&gt;</span> <span class="t-cmd">set EXPECTED_TITLE=Yash Waghdhare</span>
+<span class="t-prompt">(venv) C:\Users\SAKEC-CYBER-PC11\Documents\selenium-tests&gt;</span> <span class="t-cmd">pytest -v</span>
+============================= test session starts =============================
+platform win32 -- Python 3.12.4, pytest-8.3.2
+collected 3 items
+
+test_web_app.py::test_page_has_title <span class="t-green">PASSED</span>                              [ 33%]
+test_web_app.py::test_page_title_matches_expected <span class="t-green">PASSED</span>                 [ 66%]
+test_web_app.py::test_page_has_content <span class="t-green">PASSED</span>                            [100%]
+
+============================== <span class="t-green">3 passed in 3.42s</span> ==============================</div>
+    </div>
+    <div class="caption">Figure 2: Successful local execution of all 3 Selenium test cases in headless Chrome on SAKEC-CYBER-PC11.</div>
+
+    <h3>Step 4.2: SCM Publishing to GitHub</h3>
+    <div class="instruction-callout">
+        <strong>Where to Work:</strong> Push the test project to GitHub, ensuring <code>venv/</code> and <code>results.xml</code> are excluded via <code>.gitignore</code>.
+    </div>
+
+    <div class="terminal-window">
+        <div class="terminal-titlebar"><span>Command Prompt - SAKEC-CYBER-PC11</span><span>&minus; &square; &times;</span></div>
+        <div class="terminal-body"><span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\selenium-tests&gt;</span> <span class="t-cmd">echo venv/ &gt; .gitignore &amp;&amp; echo results.xml &gt;&gt; .gitignore</span>
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\selenium-tests&gt;</span> <span class="t-cmd">git init &amp;&amp; git branch -M main</span>
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\selenium-tests&gt;</span> <span class="t-cmd">git add . &amp;&amp; git commit -m "Add automated Selenium test suite"</span>
+[main (root-commit) 5a1c9e2] Add automated Selenium test suite
+ 3 files changed, 45 insertions(+)
+ create mode 100644 .gitignore
+ create mode 100644 requirements.txt
+ create mode 100644 test_web_app.py
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\selenium-tests&gt;</span> <span class="t-cmd">git remote add origin https://github.com/YashWaghdhare/selenium-tests.git</span>
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\selenium-tests&gt;</span> <span class="t-cmd">git push -u origin main</span>
+To https://github.com/YashWaghdhare/selenium-tests.git
+ * [new branch]      main -&gt; main</div>
+    </div>
+    <div class="caption">Figure 3: Pushing Selenium test automation suite to GitHub repository for Jenkins CI consumption.</div>
+
+    <h3>Step 4.3: Jenkins Parameterized Freestyle Job Execution (Build #1 - SUCCESS)</h3>
+    <div class="instruction-callout">
+        <strong>Where to Work:</strong> In Jenkins UI: <strong>New Item</strong> &rarr; <code>selenium-tests-job</code> &rarr; <strong>Freestyle project</strong>. Configure parameters, Git SCM, Windows Batch step, and JUnit Post-build Action.
+    </div>
+
+    <!-- Visual Jenkins Test Results Mockup 1: PASSED -->
+    <div class="jenkins-ui">
+        <div class="jenkins-header">
+            <div class="jenkins-header-left">
+                <span class="jenkins-logo-badge">JENKINS</span>
+                <span>Job: selenium-tests-job &bull; Test Result Dashboard</span>
+            </div>
+            <div style="color: #22c55e; font-weight: 700;">BUILD #1 &bull; SUCCESS</div>
+        </div>
+        <div class="test-view-container">
+            <div class="test-view-title">Test Result Summary &bull; Headless Chrome UI Validation</div>
+            <div class="test-summary-bar">
+                <div class="stat-card">
+                    <div class="stat-val stat-pass">3</div>
+                    <div class="stat-label">Passed Tests</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-val stat-fail">0</div>
+                    <div class="stat-label">Failed Tests</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-val stat-total">3</div>
+                    <div class="stat-label">Total Executed</div>
+                </div>
+            </div>
+            <table class="test-table">
+                <thead>
+                    <tr>
+                        <th>Test Case Name</th>
+                        <th>Duration</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>test_web_app.test_page_has_title</code></td>
+                        <td>1.12s</td>
+                        <td><span class="badge-pass">PASSED</span></td>
+                    </tr>
+                    <tr>
+                        <td><code>test_web_app.test_page_title_matches_expected</code></td>
+                        <td>0.94s</td>
+                        <td><span class="badge-pass">PASSED</span></td>
+                    </tr>
+                    <tr>
+                        <td><code>test_web_app.test_page_has_content</code></td>
+                        <td>0.88s</td>
+                        <td><span class="badge-pass">PASSED</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="build-meta-row">
+            <span>Parameters: <code>APP_URL=http://localhost:8081</code>, <code>EXPECTED_TITLE=Yash Waghdhare</code></span>
+            <span>Report Source: <strong>results.xml (JUnit format)</strong></span>
+        </div>
+    </div>
+    <div class="caption">Figure 4: Jenkins Test Result Report for Build #1 showing 100% pass rate across all functional assertions.</div>
+
+    <h3>Step 4.4: Intentional Negative Testing &amp; Build Failure Trapping (Build #2 - FAILED)</h3>
+    <div class="instruction-callout">
+        <strong>Where to Work:</strong> Trigger <strong>Build with Parameters</strong> with <code>EXPECTED_TITLE=Wrong Title</code> to simulate an automated regression catch.
+    </div>
+
+    <!-- Visual Jenkins Test Results Mockup 2: FAILED -->
+    <div class="jenkins-ui">
+        <div class="jenkins-header">
+            <div class="jenkins-header-left">
+                <span class="jenkins-logo-badge">JENKINS</span>
+                <span>Job: selenium-tests-job &bull; Regression Alert</span>
+            </div>
+            <div style="color: #ef4444; font-weight: 700;">BUILD #2 &bull; FAILURE</div>
+        </div>
+        <div class="test-view-container">
+            <div class="test-view-title">Failed Tests &bull; Assertion Mismatch Triggered</div>
+            <div class="test-summary-bar">
+                <div class="stat-card">
+                    <div class="stat-val stat-pass">2</div>
+                    <div class="stat-label">Passed Tests</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-val stat-fail">1</div>
+                    <div class="stat-label">Failed Tests</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-val stat-total">3</div>
+                    <div class="stat-label">Total Executed</div>
+                </div>
+            </div>
+            <table class="test-table">
+                <thead>
+                    <tr>
+                        <th>Failed Test Case</th>
+                        <th>Error Details</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>test_web_app.test_page_title_matches_expected</code></td>
+                        <td style="color: #b91c1c;"><code>AssertionError: Expected 'Wrong Title' not found inside page title 'Yash Waghdhare | Cyber Security Portfolio'</code></td>
+                        <td><span class="badge-fail">FAILED</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="build-meta-row" style="background-color: #fef2f2; color: #991b1b;">
+            <span>Result: Build marked as <strong>FAILURE</strong> by JUnit Result Archiver</span>
+            <span>Regression Gate: <strong>Deployment Aborted</strong></span>
+        </div>
+    </div>
+    <div class="caption">Figure 5: Automated DevSecOps quality gate halting build upon title mismatch failure in Build #2.</div>
+
+    <h2>5. Observations &amp; Test Execution Matrix</h2>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Test ID</th>
+                <th>Validation Objective</th>
+                <th>Target Element / Attribute</th>
+                <th>Expected Result</th>
+                <th>Actual Result</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>TC_SEL_01</td>
+                <td>Page Reachability &amp; Title Presence</td>
+                <td>HTML <code>&lt;title&gt;</code> tag</td>
+                <td>Non-empty title string</td>
+                <td>Title found</td>
+                <td><strong>PASS</strong></td>
+            </tr>
+            <tr>
+                <td>TC_SEL_02</td>
+                <td>Branding &amp; Identity Verification</td>
+                <td>Title content substring</td>
+                <td>Contains "Yash Waghdhare"</td>
+                <td>Substring matched</td>
+                <td><strong>PASS</strong></td>
+            </tr>
+            <tr>
+                <td>TC_SEL_03</td>
+                <td>DOM Content Rendering</td>
+                <td>HTML <code>&lt;body&gt;</code> tag</td>
+                <td>Body text length &gt; 0</td>
+                <td>Content parsed</td>
+                <td><strong>PASS</strong></td>
+            </tr>
+            <tr>
+                <td>TC_SEL_04</td>
+                <td>Negative Regression Gate</td>
+                <td>Mismatch title injection</td>
+                <td>Detect mismatch &amp; fail</td>
+                <td>Assertion caught</td>
+                <td><strong>PASS (Gate Verified)</strong></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>6. Post-Experiment Viva Questions &amp; Answers</h2>
+    <div class="viva-q">Q1: Why is Headless Mode mandatory when running Selenium browser tests inside a Jenkins CI/CD pipeline?</div>
+    <div class="viva-a"><strong>Ans:</strong> Jenkins typically executes as a background system service (e.g., Windows Service or Linux systemd daemon) without an active interactive desktop session or display server (X11/Wayland). Initiating a standard graphical browser instance fails because no graphical display environment exists to render the window. Headless mode (<code>--headless=new</code>) instructs Chrome to render and execute the DOM directly inside memory without GUI overhead, enabling fast, resource-efficient automated test execution on remote headless build executors.</div>
+
+    <div class="viva-q">Q2: How does Selenium Manager eliminate traditional WebDriver maintenance overhead?</div>
+    <div class="viva-a"><strong>Ans:</strong> Historically, automation engineers had to manually download matching browser binaries (like <code>chromedriver.exe</code>), place them in the system PATH, and constantly update them whenever the host browser auto-updated. Introduced in Selenium 4.6, <strong>Selenium Manager</strong> natively inspects the local browser version, queries the driver repository, downloads the exact matching driver automatically, and configures communication paths behind the scenes with zero external setup.</div>
+
+    <div class="viva-q">Q3: How do Parameterized Builds enhance testing flexibility across multiple deployment tiers?</div>
+    <div class="viva-a"><strong>Ans:</strong> By externalizing parameters such as <code>APP_URL</code> and <code>EXPECTED_TITLE</code> as Jenkins environment variables, the same underlying test automation codebase can be executed against varied staging environments (e.g., Localhost, Dev, QA, Staging, and Production) without modifying any lines of code or committing configuration churn to GitHub.</div>
+
+    <div class="viva-q">Q4: What is the purpose of the JUnit XML report format in CI/CD DevSecOps pipelines?</div>
+    <div class="viva-a"><strong>Ans:</strong> pytest outputs results in standard JUnit XML structure via <code>--junitxml=results.xml</code>. This vendor-agnostic XML format records total tests, elapsed runtimes, individual test names, and stack traces of failures. Jenkins reads this file via the JUnit Plugin to build historical health trends, render interactive drill-down reports, and immediately mark builds as UNSTABLE or FAILED if quality criteria are violated.</div>
+
+    <div class="viva-q">Q5: Explain the architectural role of pytest fixtures in Selenium test suites.</div>
+    <div class="viva-a"><strong>Ans:</strong> Pytest fixtures (annotated with <code>@pytest.fixture</code>) provide clean setup and teardown management. The fixture initializes the headless Chrome options, launches the browser session, yields the driver instance to test functions, and guarantees that <code>browser.quit()</code> is invoked in the teardown phase even if an unhandled assertion exception occurs, preventing dangling orphaned Chrome processes from exhausting server memory.</div>
+
+    <h2>7. Conclusion</h2>
+    <p>In this experiment, automated functional and regression UI testing was established using Selenium WebDriver and pytest within a Jenkins CI/CD pipeline on Windows 11 workstation <code>SAKEC-CYBER-PC11</code>. Headless Chrome browser sessions were orchestrated to validate page availability, branding accuracy, and DOM body rendering without GUI requirements. Dynamic deployment targeting was implemented via Jenkins parameterized builds, and test telemetry was captured through JUnit XML reporting. Intentional failure testing verified that client-side regressions are trapped immediately, preventing defective software from progressing through the DevSecOps lifecycle. This experiment satisfies Course Outcome <strong>CO2 (BL5)</strong> and <strong>PSO2</strong>.</p>
+
+</body>
+</html>

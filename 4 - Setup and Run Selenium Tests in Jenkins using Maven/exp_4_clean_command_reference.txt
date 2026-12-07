@@ -1,0 +1,229 @@
+================================================================================
+  SHAH & ANCHOR KUTCHHI ENGINEERING COLLEGE (SAKEC), CHEMBUR, MUMBAI
+  DEPARTMENT OF CYBER SECURITY | ACADEMIC YEAR: 2026-2027
+  T.Y. B.TECH (SEMESTER V, BATCH 2024-2028) - DEVSECOPS LAB (CSLOR2VS301)
+  
+  STUDENT NAME  : Yash Waghdhare
+  WORKSTATION   : SAKEC-CYBER-PC11
+  BASE FOLDER   : C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp4
+  EXPERIMENT 04 : AUTOMATED SELENIUM WEB TESTING VIA JENKINS CI/CD
+================================================================================
+
+--------------------------------------------------------------------------------
+HOW AND WHERE TO WORK (EASY REFERENCE)
+--------------------------------------------------------------------------------
+1. LOCAL MACHINE PRE-REQUISITES:
+   - Python 3.10+ (Check with: python --version)
+   - Google Chrome browser installed on Windows 11.
+   - Jenkins server running locally on http://localhost:8080 with Git and JUnit plugins.
+   
+2. TARGET APPLICATION URL:
+   - We will test the local portfolio website developed in Experiments 1-3.
+   - You can run Python's built-in web server in your portfolio directory:
+     cd C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website
+     python -m http.server 8081
+   - Target URL: http://localhost:8081 (or http://127.0.0.1:8081)
+
+3. WHY RUN HEADLESS CHROME?
+   - Jenkins runs as a non-interactive background Windows service without a GUI display.
+   - "--headless=new" instructs Chrome to render the DOM in memory without popping up windows.
+
+================================================================================
+STEP 00: PRE-REQUISITE CHECK (PYTHON, CHROME, JENKINS)
+================================================================================
+[WHERE TO WORK]: Open Windows Command Prompt (cmd.exe).
+
+[COMMANDS TO PASTE]:
+python --version
+pip --version
+where chrome
+sc query jenkins
+
+[EXPECTED OUTPUT]:
+Python 3.10.x (or 3.11/3.12)
+pip 24.x ...
+C:\Program Files\Google\Chrome\Application\chrome.exe
+STATE              : 4  RUNNING
+
+================================================================================
+STEP 01: SETUP EXPERIMENT WORKSPACE & LOCAL TARGET WEB SERVER
+================================================================================
+[WHERE TO WORK]: Command Prompt Window 1 (Keep running as background web host).
+
+[COMMANDS TO PASTE]:
+cd C:\Users\SAKEC-CYBER-PC11\Documents
+mkdir DevSecOps_Lab_Exp4
+cd DevSecOps_Lab_Exp4
+start cmd /k "cd C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website && python -m http.server 8081"
+
+(This pops up a small terminal window hosting your portfolio at http://localhost:8081)
+
+================================================================================
+STEP 02: CREATE TEST PROJECT & DEPENDENCY SPECIFICATION
+================================================================================
+[WHERE TO WORK]: Inside Command Prompt Window 1.
+
+[COMMANDS TO PASTE]:
+cd C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp4
+mkdir selenium-tests
+cd selenium-tests
+
+echo selenium>=4.20.0 > requirements.txt
+echo pytest>=8.0.0 >> requirements.txt
+
+type requirements.txt
+
+================================================================================
+STEP 03: CREATE SELENIUM TEST SUITE (test_web_app.py)
+================================================================================
+[WHERE TO WORK]: Inside C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp4\selenium-tests
+
+[COMMAND TO PASTE] (Creates Python test file with headless Chrome fixtures):
+(
+echo import os
+echo import pytest
+echo from selenium import webdriver
+echo from selenium.webdriver.chrome.options import Options
+echo from selenium.webdriver.common.by import By
+echo.
+echo APP_URL = os.environ.get("APP_URL", "http://localhost:8081"^)
+echo EXPECTED_TITLE = os.environ.get("EXPECTED_TITLE", ""^)
+echo.
+echo @pytest.fixture
+echo def driver(^):
+echo     options = Options(^)
+echo     options.add_argument("--headless=new"^)
+echo     options.add_argument("--no-sandbox"^)
+echo     options.add_argument("--disable-dev-shm-usage"^)
+echo     options.add_argument("--disable-gpu"^)
+echo     browser = webdriver.Chrome(options=options^)
+echo     browser.implicitly_wait(5^)
+echo     yield browser
+echo     browser.quit(^)
+echo.
+echo def test_page_has_title(driver^):
+echo     driver.get(APP_URL^)
+echo     assert driver.title.strip(^) != ""
+echo.
+echo def test_page_title_matches_expected(driver^):
+echo     driver.get(APP_URL^)
+echo     assert EXPECTED_TITLE.lower(^) in driver.title.lower(^)
+echo.
+echo def test_page_has_content(driver^):
+echo     driver.get(APP_URL^)
+echo     body = driver.find_element(By.TAG_NAME, "body"^)
+echo     assert len(body.text.strip(^)^) ^> 0
+) > test_web_app.py
+
+================================================================================
+STEP 04: RUN & VERIFY SELENIUM TESTS LOCALLY
+================================================================================
+[WHERE TO WORK]: Inside selenium-tests folder.
+
+[COMMANDS TO PASTE]:
+python -m venv venv
+call venv\Scripts\activate
+pip install -r requirements.txt
+
+set APP_URL=http://localhost:8081
+set EXPECTED_TITLE=Portfolio
+pytest -v --junitxml=results.xml
+
+[EXPECTED OUTPUT]:
+test_web_app.py::test_page_has_title PASSED
+test_web_app.py::test_page_title_matches_expected PASSED
+test_web_app.py::test_page_has_content PASSED
+====== 3 passed in 2.45s ======
+Generated XML file: results.xml
+
+================================================================================
+STEP 05: COMMIT TEST REPOSITORY & PUSH TO GITHUB
+================================================================================
+[WHERE TO WORK]: Inside selenium-tests folder.
+[PRE-STEP]: Create a new empty repository on GitHub named "selenium-tests".
+
+[COMMANDS TO PASTE] (Replace YOUR_GITHUB_USERNAME with your handle):
+(
+echo venv/
+echo __pycache__/
+echo results.xml
+echo .pytest_cache/
+) > .gitignore
+
+git init
+git branch -M main
+git add .
+git commit -m "feat(testing): add automated Selenium WebDriver test suite with pytest"
+git remote add origin https://github.com/YOUR_GITHUB_USERNAME/selenium-tests.git
+git push -u origin main
+
+================================================================================
+STEP 06: CONFIGURE FREESTYLE PARAMETERIZED JOB IN JENKINS
+================================================================================
+[WHERE TO WORK]: Browser at http://localhost:8080.
+
+[CONFIGURATION STEPS]:
+1. Click "New Item" -> Enter: selenium-tests-job -> Select "Freestyle project" -> OK.
+2. General Settings:
+   - Check [x] "This project is parameterized"
+   - Click "Add Parameter" -> "String Parameter":
+     * Name: APP_URL
+     * Default Value: http://localhost:8081
+     * Description: Target web application endpoint under test.
+   - Click "Add Parameter" -> "String Parameter":
+     * Name: EXPECTED_TITLE
+     * Default Value: Portfolio
+     * Description: Substring to assert inside <title> element.
+3. Source Code Management:
+   - Select "Git"
+   - Repository URL: https://github.com/YOUR_GITHUB_USERNAME/selenium-tests.git
+   - Branch Specifier: */main
+4. Build Steps:
+   - Click "Add build step" -> "Execute Windows batch command"
+   - Enter the following batch script:
+
+-------------------- COPY BATCH SCRIPT FOR JENKINS BUILD -------------------
+python -m venv venv
+call venv\Scripts\activate
+pip install -r requirements.txt
+pytest -v --junitxml=results.xml
+----------------------------------------------------------------------------
+
+5. Post-build Actions:
+   - Click "Add post-build action" -> "Publish JUnit test result report"
+   - Test report XMLs: results.xml
+   - Check [x] "Retain long standard output/error"
+6. Click "Save".
+
+================================================================================
+STEP 07: RUN PASSING BUILD & INSPECT JUNIT TEST REPORTS
+================================================================================
+[WHERE TO WORK]: In Jenkins Web Interface on selenium-tests-job page.
+
+1. Click "Build with Parameters".
+   - Verify APP_URL is: http://localhost:8081
+   - Verify EXPECTED_TITLE is: Portfolio
+2. Click "Build".
+3. Click Build #1 -> "Console Output" -> Verify: 3 passed, Finished: SUCCESS.
+4. Click "Test Result" link:
+   - Total Tests: 3 | Failures: 0 | Skipped: 0.
+   - View test case entries: test_page_has_title, test_page_title_matches_expected, test_page_has_content.
+
+================================================================================
+STEP 08: RUN FAILING BUILD TO VERIFY DEVSECOPS TEST GATES
+================================================================================
+[WHERE TO WORK]: In Jenkins Web Interface on selenium-tests-job page.
+
+1. Click "Build with Parameters".
+   - Keep APP_URL: http://localhost:8081
+   - Change EXPECTED_TITLE to: Malicious_or_Wrong_Title
+2. Click "Build".
+3. Build #2 completes with status RED (FAILURE) or UNSTABLE.
+4. Open Build #2 -> "Test Result" -> Expand Failures:
+   - Failed Test: test_web_app.py.test_page_title_matches_expected
+   - Error Stacktrace: AssertionError: assert 'malicious_or_wrong_title' in 'yash waghdhare | cyber security portfolio'
+5. Re-run Build #3 with EXPECTED_TITLE set to "Portfolio" to restore pipeline status to STABLE.
+
+================================================================================
+                   EXPERIMENT 04 EXECUTION SUCCESSFULLY COMPLETED
+================================================================================
