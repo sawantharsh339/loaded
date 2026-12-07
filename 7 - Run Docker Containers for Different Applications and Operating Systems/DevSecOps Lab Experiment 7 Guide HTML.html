@@ -284,7 +284,7 @@
         </tr>
         <tr>
             <td class="meta-label">Working Path:</td>
-            <td class="meta-val" colspan="3">C:\Users\SAKEC-CYBER-PC11\Documents\docker-multi-env</td>
+            <td class="meta-val" colspan="3">C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp7\live-portfolio</td>
         </tr>
     </table>
 
@@ -458,18 +458,18 @@ alpine       latest      a606584aa9aa   4 weeks ago    7.38MB</div>
 
     <h3>Step 4.5: Parameterization &amp; Read-Only Host Bind Volume Mount (Port 8082)</h3>
     <div class="instruction-callout">
-        <strong>Where to Work:</strong> Navigate to <code>C:\Users\SAKEC-CYBER-PC11\Documents\docker-multi-env</code>, test environment variable injection, and serve <code>index.html</code> via bind mount.
+        <strong>Where to Work:</strong> Navigate to <code>C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp7\live-portfolio</code>, test environment variable injection, and serve <code>index.html</code> via bind mount.
     </div>
 
     <div class="terminal-window">
         <div class="terminal-titlebar"><span>Command Prompt - SAKEC-CYBER-PC11</span><span>&minus; &square; &times;</span></div>
-        <div class="terminal-body"><span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\docker-multi-env&gt;</span> <span class="t-cmd">docker run --rm -e APP_ENV=testing alpine sh -c "echo Current Environment: $APP_ENV"</span>
+        <div class="terminal-body"><span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp7\live-portfolio&gt;</span> <span class="t-cmd">docker run --rm -e APP_ENV=testing alpine sh -c "echo Current Environment: $APP_ENV"</span>
 Current Environment: testing
 
-<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\docker-multi-env&gt;</span> <span class="t-cmd">docker run -d --name nginx-vol -p 8082:80 -v "%cd%":/usr/share/nginx/html:ro nginx:alpine</span>
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp7\live-portfolio&gt;</span> <span class="t-cmd">docker run -d --name nginx-vol -p 8082:80 -v "%cd%":/usr/share/nginx/html:ro nginx:alpine</span>
 e1f2a3b4c5d678901234567890abcdef1234567890abcdef1234567890abcdef12
 
-<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\docker-multi-env&gt;</span> <span class="t-cmd">curl -I http://localhost:8082</span>
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp7\live-portfolio&gt;</span> <span class="t-cmd">curl -I http://localhost:8082</span>
 HTTP/1.1 200 OK
 Server: nginx/1.27.0
 Content-Type: text/html
@@ -484,20 +484,20 @@ Content-Length: 6842</div>
 
     <div class="terminal-window">
         <div class="terminal-titlebar"><span>Command Prompt - SAKEC-CYBER-PC11</span><span>&minus; &square; &times;</span></div>
-        <div class="terminal-body"><span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\docker-multi-env&gt;</span> <span class="t-cmd">docker stats --no-stream</span>
+        <div class="terminal-body"><span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp7\live-portfolio&gt;</span> <span class="t-cmd">docker stats --no-stream</span>
 CONTAINER ID   NAME         CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O   PIDS
 e1f2a3b4c5d6   nginx-vol    0.00%     6.41MiB / 7.84GiB     0.08%     1.12kB / 6.84kB   0B / 0B     3
 c7d8e9f0a1b2   redis-db     0.11%     4.89MiB / 7.84GiB     0.06%     2.34kB / 1.82kB   0B / 0B     5
 b9e2c3d4e5f6   apache-web   0.00%     8.92MiB / 7.84GiB     0.11%     1.45kB / 1.22kB   0B / 0B     4
 a8f1b2c3d4e5   nginx-web    0.00%     6.35MiB / 7.84GiB     0.08%     1.28kB / 1.15kB   0B / 0B     3
 
-<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\docker-multi-env&gt;</span> <span class="t-cmd">docker rm -f nginx-web apache-web redis-db nginx-vol</span>
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp7\live-portfolio&gt;</span> <span class="t-cmd">docker rm -f nginx-web apache-web redis-db nginx-vol</span>
 nginx-web
 apache-web
 redis-db
 nginx-vol
 
-<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\docker-multi-env&gt;</span> <span class="t-cmd">docker ps -a</span>
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp7\live-portfolio&gt;</span> <span class="t-cmd">docker ps -a</span>
 CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES</div>
     </div>
     <div class="caption">Figure 8: Auditing multi-container CPU/RAM telemetry and executing comprehensive container teardown.</div>
