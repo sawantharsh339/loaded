@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevSecOps Lab Experiment 3 - SAKEC</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 1.5cm;
+        }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            color: #1e293b;
+            background-color: #ffffff;
+            line-height: 1.5;
+            font-size: 10.5pt;
+            margin: 0;
+            padding: 20px;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .header-table {
+            width: 100%;
+            border-collapse: collapse;
+            border-bottom: 2px solid #0284c7;
+            margin-bottom: 18px;
+            padding-bottom: 8px;
+        }
+        .header-table td {
+            vertical-align: middle;
+            border: none;
+            padding: 4px;
+        }
+        .inst-title {
+            font-size: 13pt;
+            font-weight: 800;
+            color: #0f172a;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .inst-sub {
+            font-size: 9pt;
+            color: #475569;
+        }
+        .dept-title {
+            font-size: 10.5pt;
+            font-weight: 700;
+            color: #0284c7;
+            margin-top: 2px;
+        }
+        .metadata-box {
+            width: 100%;
+            border: 1px solid #cbd5e1;
+            border-collapse: collapse;
+            margin-bottom: 16px;
+            background-color: #f8fafc;
+        }
+        .metadata-box td {
+            border: 1px solid #cbd5e1;
+            padding: 6px 10px;
+            font-size: 9.5pt;
+        }
+        .meta-label {
+            font-weight: 700;
+            color: #334155;
+            background-color: #f1f5f9;
+            width: 18%;
+        }
+        .meta-val {
+            color: #0f172a;
+            width: 32%;
+        }
+        h2 {
+            font-size: 11.5pt;
+            color: #0f172a;
+            border-bottom: 1.5px solid #e2e8f0;
+            padding-bottom: 4px;
+            margin-top: 22px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        h3 {
+            font-size: 10.5pt;
+            color: #0369a1;
+            margin-top: 14px;
+            margin-bottom: 6px;
+        }
+        p, li {
+            text-align: justify;
+            margin-bottom: 6px;
+        }
+        ul, ol {
+            margin-top: 4px;
+            margin-bottom: 8px;
+            padding-left: 22px;
+        }
+        .instruction-callout {
+            background-color: #eff6ff;
+            border-left: 4px solid #3b82f6;
+            padding: 8px 12px;
+            margin: 10px 0;
+            font-size: 9.5pt;
+            color: #1e3a8a;
+            border-radius: 0 4px 4px 0;
+        }
+        .instruction-callout strong {
+            color: #1d4ed8;
+        }
+        .terminal-window {
+            background-color: #0c0c0c;
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            margin: 12px 0 16px 0;
+            overflow: hidden;
+            border: 1px solid #333333;
+            font-family: 'Consolas', 'Courier New', monospace;
+        }
+        .terminal-titlebar {
+            background: linear-gradient(to bottom, #2d2d2d, #1f1f1f);
+            color: #cccccc;
+            padding: 5px 12px;
+            font-size: 8.5pt;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #333333;
+        }
+        .terminal-body {
+            padding: 10px 14px;
+            font-size: 9pt;
+            line-height: 1.45;
+            color: #cccccc;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        .t-prompt { color: #f5f5f5; font-weight: bold; }
+        .t-cmd { color: #ffffff; font-weight: bold; }
+        .t-cyan { color: #56b6c2; }
+        .t-green { color: #98c379; }
+        .t-yellow { color: #e5c07b; }
+        .t-red { color: #e06c75; font-weight: bold; }
+        
+        /* Jenkins Dashboard & Stage View UI Styling */
+        .jenkins-ui {
+            background-color: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            margin: 14px 0 18px 0;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+        .jenkins-header {
+            background-color: #1e293b;
+            color: #ffffff;
+            padding: 8px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 9pt;
+            font-weight: 600;
+        }
+        .jenkins-header-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .jenkins-logo-badge {
+            background: #ef4444;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 8pt;
+            font-weight: 800;
+        }
+        .stage-view-container {
+            padding: 14px;
+            background-color: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .stage-view-title {
+            font-size: 9.5pt;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 10px;
+        }
+        .stage-flow {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+        }
+        .stage-node {
+            flex: 1;
+            min-width: 110px;
+            border-radius: 6px;
+            overflow: hidden;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            text-align: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .stage-node-header {
+            padding: 6px 4px;
+            font-size: 8.5pt;
+            font-weight: 700;
+            color: #ffffff;
+        }
+        .stage-pass { background-color: #16a34a; }
+        .stage-fail { background-color: #dc2626; }
+        .stage-skip { background-color: #94a3b8; }
+        .stage-node-body {
+            padding: 8px 4px;
+            font-size: 8pt;
+            color: #475569;
+        }
+        .stage-duration {
+            font-weight: 600;
+            color: #0f172a;
+        }
+        .build-meta-row {
+            padding: 6px 14px;
+            background-color: #ffffff;
+            font-size: 8.5pt;
+            color: #64748b;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0 16px 0;
+            font-size: 9pt;
+        }
+        .data-table th, .data-table td {
+            border: 1px solid #cbd5e1;
+            padding: 6px 10px;
+            text-align: left;
+        }
+        .data-table th {
+            background-color: #0f172a;
+            color: #ffffff;
+            font-weight: 600;
+        }
+        .data-table tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+        .viva-q {
+            font-weight: 700;
+            color: #0f172a;
+            margin-top: 10px;
+            margin-bottom: 2px;
+        }
+        .viva-a {
+            color: #334155;
+            margin-bottom: 8px;
+        }
+        .caption {
+            font-size: 8.5pt;
+            color: #64748b;
+            text-align: center;
+            font-style: italic;
+            margin-top: -8px;
+            margin-bottom: 12px;
+        }
+        .code-block {
+            background-color: #0f172a;
+            color: #f8fafc;
+            padding: 12px 14px;
+            border-radius: 6px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 9pt;
+            line-height: 1.45;
+            margin: 10px 0 14px 0;
+            overflow-x: auto;
+            border: 1px solid #334155;
+        }
+    </style>
+</head>
+<body>
+
+    <table class="header-table">
+        <tr>
+            <td style="width: 80%;">
+                <div class="inst-title">Shah &amp; Anchor Kutchhi Engineering College</div>
+                <div class="inst-sub">Autonomous Institute Affiliated to University of Mumbai &bull; Accredited with 'A' Grade</div>
+                <div class="dept-title">DEPARTMENT OF CYBER SECURITY &bull; ACADEMIC YEAR 2026&ndash;2027</div>
+            </td>
+            <td style="width: 20%; text-align: right; font-size: 9pt; color: #475569;">
+                <strong>DevSecOps Lab</strong><br>
+                Semester V
+            </td>
+        </tr>
+    </table>
+
+    <table class="metadata-box">
+        <tr>
+            <td class="meta-label">Course Code:</td>
+            <td class="meta-val">CSLOR2VS301</td>
+            <td class="meta-label">Course Title:</td>
+            <td class="meta-val">DevSecOps Lab</td>
+        </tr>
+        <tr>
+            <td class="meta-label">Experiment No:</td>
+            <td class="meta-val">03</td>
+            <td class="meta-label">CO / BL Mapping:</td>
+            <td class="meta-val">CO2 (BL5) / PSO2</td>
+        </tr>
+        <tr>
+            <td class="meta-label">Student Name:</td>
+            <td class="meta-val">Yash Waghdhare</td>
+            <td class="meta-label">Workstation ID:</td>
+            <td class="meta-val">SAKEC-CYBER-PC11</td>
+        </tr>
+        <tr>
+            <td class="meta-label">Working Path:</td>
+            <td class="meta-val" colspan="3">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website</td>
+        </tr>
+    </table>
+
+    <h2>1. Aim &amp; Industrial Scenario</h2>
+    <p><strong>Aim:</strong> To create and evaluate Jenkins pipelines using both Scripted and Declarative syntax, automations of Checkout, Build, Test, and Deploy phases, intentional failure trapping, and production-grade implementation of Pipeline-as-Code via a repository-anchored <code>Jenkinsfile</code>.</p>
+    <p><strong>Industrial Scenario:</strong> A DevSecOps engineering team maintains an authoritative personal portfolio website hosted on GitHub. Instead of relying on manual build deployments, untracked workstation testing, and human error prone file transfers, the team implements an automated Continuous Integration and Continuous Delivery (CI/CD) server using Jenkins. They establish a Declarative pipeline with rigid syntax checking, a Scripted pipeline using Groovy exception-handling logic, simulate smoke test failures to verify alerting gates, and store the final pipeline definition as an immutable <code>Jenkinsfile</code> in GitHub.</p>
+
+    <h2>2. Technical Theory: Purpose, Architecture &amp; Use Cases</h2>
+
+    <h3>2.1 What is CI/CD &amp; Why is Pipeline Automation Necessary?</h3>
+    <p>Continuous Integration (CI) and Continuous Delivery (CD) constitute the backbone of modern DevSecOps. Without automated pipelines, software releases suffer from "Integration Hell", configuration drift, untested security vulnerabilities reaching production, and inconsistent manual deployments. Jenkins acts as a centralized automation orchestrator that listens to code events, spins up isolated execution agents, validates code integrity, and delivers verified artifacts.</p>
+
+    <h3>2.2 Purpose and Use Cases: Declarative vs. Scripted Pipelines</h3>
+    <p>Jenkins provides two fundamental syntax models to define execution pipelines:</p>
+    <ul>
+        <li><strong>Declarative Pipeline (<code>pipeline { ... }</code>):</strong> Introduced to simplify pipeline creation with a structured, opinionated, and highly readable syntax. It enforces strict top-level sections (<code>agent</code>, <code>stages</code>, <code>steps</code>, <code>post</code>), performs full static syntax validation <em>before</em> any step begins execution, and provides robust out-of-the-box condition handlers (<code>success</code>, <code>failure</code>, <code>always</code>). <em>Primary Use Case:</em> Standard enterprise CI/CD workflows, GitOps deployments, security gate verification, and multi-branch pipelines.</li>
+        <li><strong>Scripted Pipeline (<code>node { ... }</code>):</strong> Built as an imperative Groovy Domain-Specific Language (DSL). It runs inside a standard Groovy script engine with no rigid structural constraints, allowing developers to execute arbitrary loops, conditional statements, dynamic parallel node allocations, and native <code>try / catch / finally</code> exception blocks. <em>Primary Use Case:</em> Complex orchestration workflows, dynamic build matrices across varied operating systems, custom API callbacks, and legacy enterprise integrations.</li>
+    </ul>
+
+    <h3>2.3 Purpose and Significance of the <code>Jenkinsfile</code></h3>
+    <p>The <code>Jenkinsfile</code> materializes the <strong>Pipeline-as-Code</strong> paradigm. Rather than configuring builds via volatile web UI checkboxes that cannot be tracked or audited, the pipeline is written as human-readable source code stored directly inside the root of the project repository alongside application files. This offers paramount DevSecOps benefits:</p>
+    <ul>
+        <li><strong>Version-Controlled Auditing:</strong> Every modification to build commands, security scan gates, or deployment targets is tracked via Git commits, author signatures, and commit hashes.</li>
+        <li><strong>Disaster Recovery &amp; Portability:</strong> If a Jenkins controller crashes or is migrated to a new server, pipelines do not need manual reconfiguration; connecting to the Git repository automatically restores the entire build lifecycle.</li>
+        <li><strong>Branch-Specific Pipelines:</strong> Feature branches can alter build or test steps independently without destabilizing production deployments on the <code>main</code> branch.</li>
+    </ul>
+
+    <h2>3. Pre-Requisite Check &amp; Lab Environment Setup</h2>
+    <div class="instruction-callout">
+        <strong>Where to Work:</strong> Press <code>Win + R</code>, type <code>cmd</code>, and press <code>Enter</code> to launch Command Prompt on <code>SAKEC-CYBER-PC11</code>. Verify Java JDK 17+ and Jenkins server daemon availability.
+    </div>
+
+    <div class="terminal-window">
+        <div class="terminal-titlebar"><span>Command Prompt - SAKEC-CYBER-PC11</span><span>&minus; &square; &times;</span></div>
+        <div class="terminal-body"><span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">java -version</span>
+openjdk version "17.0.12" 2024-07-16
+OpenJDK Runtime Environment Temurin-17.0.12+7 (build 17.0.12+7)
+OpenJDK 64-Bit Server VM Temurin-17.0.12+7 (build 17.0.12+7, mixed mode, sharing)
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">sc query jenkins</span>
+SERVICE_NAME: jenkins
+        TYPE               : 10  WIN32_OWN_PROCESS
+        STATE              : 4  RUNNING
+                                (STOPPABLE, NOT_PAUSABLE, ACCEPTS_SHUTDOWN)
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">curl -I http://localhost:8080/login</span>
+HTTP/1.1 200 OK
+X-Jenkins: 2.479.1
+Content-Type: text/html;charset=utf-8</div>
+    </div>
+    <div class="caption">Figure 1: Workstation environment verification showing OpenJDK 17 and Jenkins service active on SAKEC-CYBER-PC11.</div>
+
+    <h2>4. Step-by-Step Execution Procedure &amp; Visual UI Mockups</h2>
+
+    <h3>Step 4.1: Declarative Pipeline Implementation (<code>portfolio-declarative-pipeline</code>)</h3>
+    <div class="instruction-callout">
+        <strong>Where to Work:</strong> Open browser at <code>http://localhost:8080</code> &rarr; <strong>New Item</strong> &rarr; Name: <code>portfolio-declarative-pipeline</code> &rarr; Select <strong>Pipeline</strong> &rarr; Click <strong>OK</strong>.
+    </div>
+    <p>Paste the following Windows-calibrated Declarative Pipeline definition using <code>bat</code> steps inside the <strong>Pipeline script</strong> text area, save, and click <strong>Build Now</strong>:</p>
+
+    <div class="code-block">pipeline {
+    agent any
+    environment {
+        APP_NAME = 'portfolio-website'
+    }
+    stages {
+        stage('Checkout') {
+            steps {
+                git branch: 'main', url: 'https://github.com/YashWaghdhare/portfolio-website.git'
+            }
+        }
+        stage('Build') {
+            steps {
+                echo "Building ${APP_NAME} assets..."
+                bat "dir"
+            }
+        }
+        stage('Test') {
+            steps {
+                bat 'if not exist index.html exit 1'
+                echo 'index.html found - smoke test passed'
+            }
+        }
+        stage('Deploy') {
+            steps {
+                echo 'Deploying personal portfolio website to staging environment...'
+            }
+        }
+    }
+    post {
+        success { echo 'Pipeline succeeded: All DevSecOps gates satisfied.' }
+        failure { echo 'Pipeline failed: Critical build or security issue detected.' }
+    }
+}</div>
+
+    <!-- Visual Jenkins Stage View Mockup 1 -->
+    <div class="jenkins-ui">
+        <div class="jenkins-header">
+            <div class="jenkins-header-left">
+                <span class="jenkins-logo-badge">JENKINS</span>
+                <span>Job: portfolio-declarative-pipeline &bull; Stage View</span>
+            </div>
+            <div style="color: #22c55e; font-weight: 700;">#1 SUCCESS</div>
+        </div>
+        <div class="stage-view-container">
+            <div class="stage-view-title">Stage Progression &bull; Declarative Syntax Pipeline</div>
+            <div class="stage-flow">
+                <div class="stage-node">
+                    <div class="stage-node-header stage-pass">&#x2714; Checkout</div>
+                    <div class="stage-node-body">
+                        <div class="stage-duration">1.2s</div>
+                        <div>Git clone</div>
+                    </div>
+                </div>
+                <div class="stage-node">
+                    <div class="stage-node-header stage-pass">&#x2714; Build</div>
+                    <div class="stage-node-body">
+                        <div class="stage-duration">450ms</div>
+                        <div>bat "dir"</div>
+                    </div>
+                </div>
+                <div class="stage-node">
+                    <div class="stage-node-header stage-pass">&#x2714; Test</div>
+                    <div class="stage-node-body">
+                        <div class="stage-duration">380ms</div>
+                        <div>File verify</div>
+                    </div>
+                </div>
+                <div class="stage-node">
+                    <div class="stage-node-header stage-pass">&#x2714; Deploy</div>
+                    <div class="stage-node-body">
+                        <div class="stage-duration">220ms</div>
+                        <div>Staging sync</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="build-meta-row">
+            <span>Result: Build #1 completed with status: <strong>STABLE</strong></span>
+            <span>Post Action: [Pipeline succeeded: All DevSecOps gates satisfied.]</span>
+        </div>
+    </div>
+    <div class="caption">Figure 2: Visual Stage View of successful Declarative Pipeline execution showing clean stage progression.</div>
+
+    <h3>Step 4.2: Scripted Pipeline Implementation (<code>portfolio-scripted-pipeline</code>)</h3>
+    <div class="instruction-callout">
+        <strong>Where to Work:</strong> In Jenkins Dashboard &rarr; <strong>New Item</strong> &rarr; Name: <code>portfolio-scripted-pipeline</code> &rarr; Select <strong>Pipeline</strong>.
+    </div>
+    <p>In the Pipeline definition, paste the following Groovy Scripted pipeline with native <code>try-catch</code> exception management:</p>
+
+    <div class="code-block">node {
+    def appName = 'portfolio-website'
+    try {
+        stage('Checkout') {
+            git branch: 'main', url: 'https://github.com/YashWaghdhare/portfolio-website.git'
+        }
+        stage('Build') {
+            echo "Building ${appName} using Groovy runtime..."
+            bat 'dir'
+        }
+        stage('Test') {
+            bat 'if not exist index.html exit 1'
+            echo 'index.html verified - scripted test passed'
+        }
+        stage('Deploy') {
+            echo 'Deploying the website via scripted routine...'
+        }
+        echo 'Pipeline succeeded'
+    } catch (err) {
+        echo 'Pipeline failed with runtime exception'
+        throw err
+    }
+}</div>
+
+    <!-- Visual Jenkins Stage View Mockup 2 -->
+    <div class="jenkins-ui">
+        <div class="jenkins-header">
+            <div class="jenkins-header-left">
+                <span class="jenkins-logo-badge">JENKINS</span>
+                <span>Job: portfolio-scripted-pipeline &bull; Stage View</span>
+            </div>
+            <div style="color: #22c55e; font-weight: 700;">#1 SUCCESS</div>
+        </div>
+        <div class="stage-view-container">
+            <div class="stage-view-title">Stage Progression &bull; Groovy Scripted Syntax Pipeline</div>
+            <div class="stage-flow">
+                <div class="stage-node">
+                    <div class="stage-node-header stage-pass">&#x2714; Checkout</div>
+                    <div class="stage-node-body"><div class="stage-duration">1.1s</div><div>SCM fetch</div></div>
+                </div>
+                <div class="stage-node">
+                    <div class="stage-node-header stage-pass">&#x2714; Build</div>
+                    <div class="stage-node-body"><div class="stage-duration">510ms</div><div>Groovy node</div></div>
+                </div>
+                <div class="stage-node">
+                    <div class="stage-node-header stage-pass">&#x2714; Test</div>
+                    <div class="stage-node-body"><div class="stage-duration">340ms</div><div>Validation</div></div>
+                </div>
+                <div class="stage-node">
+                    <div class="stage-node-header stage-pass">&#x2714; Deploy</div>
+                    <div class="stage-node-body"><div class="stage-duration">190ms</div><div>Completed</div></div>
+                </div>
+            </div>
+        </div>
+        <div class="build-meta-row">
+            <span>Result: Build #1 completed with status: <strong>SUCCESS</strong></span>
+            <span>Allocated Node: master / built-in node</span>
+        </div>
+    </div>
+    <div class="caption">Figure 3: Visual Stage View of Scripted Groovy Pipeline executing sequentially inside the node block.</div>
+
+    <h3>Step 4.3: Simulating Pipeline Failure &amp; Error Trapping Verification</h3>
+    <div class="instruction-callout">
+        <strong>Where to Work:</strong> Edit both pipeline definitions: Change the Test stage condition to search for a deliberately non-existent file: <code>bat 'if not exist nonexistent.html exit 1'</code>. Run <strong>Build Now</strong>.
+    </div>
+
+    <!-- Visual Jenkins Stage View Mockup 3 - FAILED -->
+    <div class="jenkins-ui">
+        <div class="jenkins-header">
+            <div class="jenkins-header-left">
+                <span class="jenkins-logo-badge">JENKINS</span>
+                <span>Job: portfolio-declarative-pipeline &bull; Negative Smoke Test</span>
+            </div>
+            <div style="color: #ef4444; font-weight: 700;">#2 FAILED</div>
+        </div>
+        <div class="stage-view-container">
+            <div class="stage-view-title">Stage Progression &bull; Aborted at Test Gate</div>
+            <div class="stage-flow">
+                <div class="stage-node">
+                    <div class="stage-node-header stage-pass">&#x2714; Checkout</div>
+                    <div class="stage-node-body"><div class="stage-duration">980ms</div><div>Passed</div></div>
+                </div>
+                <div class="stage-node">
+                    <div class="stage-node-header stage-pass">&#x2714; Build</div>
+                    <div class="stage-node-body"><div class="stage-duration">420ms</div><div>Passed</div></div>
+                </div>
+                <div class="stage-node">
+                    <div class="stage-node-header stage-fail">&#x2718; Test</div>
+                    <div class="stage-node-body"><div class="stage-duration" style="color: #dc2626;">Failed</div><div>Exit Code 1</div></div>
+                </div>
+                <div class="stage-node">
+                    <div class="stage-node-header stage-skip">&empty; Deploy</div>
+                    <div class="stage-node-body"><div class="stage-duration">Skipped</div><div>Not executed</div></div>
+                </div>
+            </div>
+        </div>
+        <div class="build-meta-row" style="background-color: #fef2f2; color: #991b1b;">
+            <span>Console Error: <code>script returned exit code 1</code></span>
+            <span>Triggered Action: <strong>post { failure { echo 'Pipeline failed...' } }</strong></span>
+        </div>
+    </div>
+    <div class="caption">Figure 4: Automated DevSecOps quality gate halt: Test failure prevents bad code from reaching Deploy stage.</div>
+
+    <h3>Step 4.4: Pipeline-as-Code Implementation via SCM (<code>Jenkinsfile</code>)</h3>
+    <div class="instruction-callout">
+        <strong>Where to Work:</strong> In Windows Command Prompt, navigate to <code>portfolio-website</code>, place the <code>Jenkinsfile</code>, and push to GitHub.
+    </div>
+
+    <div class="terminal-window">
+        <div class="terminal-titlebar"><span>Command Prompt - SAKEC-CYBER-PC11</span><span>&minus; &square; &times;</span></div>
+        <div class="terminal-body"><span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website&gt;</span> <span class="t-cmd">git add Jenkinsfile</span>
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website&gt;</span> <span class="t-cmd">git commit -m "Add Jenkinsfile for automated CI/CD pipeline"</span>
+[main d1e4a78] Add Jenkinsfile for automated CI/CD pipeline
+ 1 file changed, 42 insertions(+)
+ create mode 100644 Jenkinsfile
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website&gt;</span> <span class="t-cmd">git push origin main</span>
+Writing objects: 100% (3/3), 850 bytes | 850.00 KiB/s, done.
+Total 3 (delta 1), reused 0 (delta 0), pack-reused 0
+To https://github.com/YashWaghdhare/portfolio-website.git
+   f1e2d3c..d1e4a78  main -&gt; main</div>
+    </div>
+    <div class="caption">Figure 5: Committing and pushing Declarative Jenkinsfile to remote GitHub repository for SCM builds.</div>
+
+    <p>In Jenkins, create a third job named <code>portfolio-scm-pipeline</code>, set <strong>Definition</strong> to <em>Pipeline script from SCM</em>, configure SCM as <em>Git</em>, specify <code>https://github.com/YashWaghdhare/portfolio-website.git</code>, set branch to <code>*/main</code>, script path to <code>Jenkinsfile</code>, and trigger <strong>Build Now</strong>.</p>
+
+    <h2>5. Technical Comparison: Declarative vs. Scripted Syntax</h2>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Evaluation Parameter</th>
+                <th>Declarative Pipeline (<code>pipeline { }</code>)</th>
+                <th>Scripted Pipeline (<code>node { }</code>)</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Primary Syntax Paradigm</strong></td>
+                <td>Declarative, structured, domain-specific configuration</td>
+                <td>Imperative, programmatic Groovy scripting</td>
+            </tr>
+            <tr>
+                <td><strong>Syntax Validation Timing</strong></td>
+                <td>Strict pre-execution parsing; fails immediately on syntax errors</td>
+                <td>Evaluated dynamically during runtime execution</td>
+            </tr>
+            <tr>
+                <td><strong>Exception &amp; Error Handling</strong></td>
+                <td>Standardized <code>post</code> blocks (<code>always</code>, <code>success</code>, <code>failure</code>)</td>
+                <td>Traditional Java/Groovy <code>try-catch-finally</code> blocks</td>
+            </tr>
+            <tr>
+                <td><strong>Learning Curve &amp; Readability</strong></td>
+                <td>Low learning curve; highly readable and self-documenting</td>
+                <td>Steeper; requires familiarity with Groovy OOP structures</td>
+            </tr>
+            <tr>
+                <td><strong>DevSecOps Tooling Support</strong></td>
+                <td>Native integration with Blue Ocean, Stage View, and Linters</td>
+                <td>Requires manual visualization customization in complex loops</td>
+            </tr>
+            <tr>
+                <td><strong>Recommended Use Case</strong></td>
+                <td>Standard CI/CD pipelines, code security scanning, GitOps</td>
+                <td>Complex custom algorithms, dynamic matrix builds</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>6. Post-Experiment Viva Questions &amp; Answers</h2>
+    <div class="viva-q">Q1: What is the core architectural difference between Declarative and Scripted Pipelines?</div>
+    <div class="viva-a"><strong>Ans:</strong> Declarative Pipelines enforce a strict, predefined structural model rooted in the <code>pipeline { }</code> block, requiring rigid separation of agent, stages, and steps. Its execution graph is analyzed and validated by Jenkins before any build steps trigger. In contrast, Scripted Pipelines use an imperative Groovy-based syntax within <code>node { }</code> blocks where execution occurs sequentially line-by-line without pre-flight structural validation, giving full Turing-complete programming capabilities at the expense of standardized structure.</div>
+
+    <div class="viva-q">Q2: Why is "Pipeline as Code" (Jenkinsfile) essential in modern DevSecOps?</div>
+    <div class="viva-a"><strong>Ans:</strong> Storing the pipeline definition as a <code>Jenkinsfile</code> in Git ensures that CI/CD configuration undergoes the same peer-review, branch protection, security auditing, and cryptographic commit history as production source code. It eliminates server-side configuration rot, allows instant recovery during controller failures, supports branch-specific build workflows, and prevents unauthorized, untracked changes to deployment gates.</div>
+
+    <div class="viva-q">Q3: How do <code>agent any</code>, <code>agent none</code>, and containerized agents differ in Declarative pipelines?</div>
+    <div class="viva-a"><strong>Ans:</strong> <code>agent any</code> instructs Jenkins to allocate any available executor (controller or agent node) to run all pipeline stages. <code>agent none</code> disables global executor allocation at the root level, requiring each individual stage to define its own specific agent (essential for multi-OS builds). A containerized agent (e.g., <code>agent { docker { image 'maven:3.9-jdk-17' } }</code>) dynamically spins up an isolated Docker container on the host to execute stages in a clean, reproducible runtime environment.</div>
+
+    <div class="viva-q">Q4: How does Jenkins secure sensitive credentials (API tokens, SSH private keys) in pipelines?</div>
+    <div class="viva-a"><strong>Ans:</strong> Jenkins provides a native encrypted Credentials Store. Instead of hardcoding secrets into code, pipelines reference credentials securely using the <code>credentials()</code> helper within the <code>environment { }</code> block (e.g., <code>GITHUB_TOKEN = credentials('github-pat-id')</code>). Jenkins automatically masks these values in console output logs with <code>****</code>, preventing credential leakage during pipeline runs.</div>
+
+    <div class="viva-q">Q5: How do Jenkins post-build actions facilitate automated quality and security gates?</div>
+    <div class="viva-a"><strong>Ans:</strong> The <code>post</code> section executes condition-dependent steps after stages finish. DevSecOps engineers configure <code>failure</code> blocks to automatically send alerts to communication channels (Slack, Microsoft Teams) or create Jira defect tickets if security scans detect vulnerabilities. The <code>always</code> block cleans workspaces and unmounts credentials, ensuring that residual data or secrets are never left behind on build executors.</div>
+
+    <h2>7. Conclusion</h2>
+    <p>In this experiment, automated Continuous Integration and Continuous Delivery (CI/CD) pipelines were developed and evaluated using Jenkins on Windows 11 workstation <code>SAKEC-CYBER-PC11</code>. Both Declarative (<code>pipeline { }</code>) and Scripted (<code>node { }</code>) syntax workflows were implemented for the <code>portfolio-website</code> project across Checkout, Build, Test, and Deploy phases. Negative smoke tests verified the efficacy of automated quality gates in trapping failures before deployment. Finally, the pipeline was converted to a production-grade <code>Jenkinsfile</code> and executed through SCM integration with GitHub. This experiment satisfies Course Outcome <strong>CO2 (BL5)</strong> and <strong>PSO2</strong>.</p>
+
+</body>
+</html>

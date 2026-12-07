@@ -1,0 +1,259 @@
+================================================================================
+  SHAH & ANCHOR KUTCHHI ENGINEERING COLLEGE (SAKEC), CHEMBUR, MUMBAI
+  DEPARTMENT OF CYBER SECURITY | ACADEMIC YEAR: 2026-2027
+  T.Y. B.TECH (SEMESTER V, BATCH 2024-2028) - DEVSECOPS LAB (CSLOR2VS301)
+  
+  STUDENT NAME  : Yash Waghdhare
+  WORKSTATION   : SAKEC-CYBER-PC11
+  BASE FOLDER   : C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp3
+  EXPERIMENT 03 : SCRIPTED & DECLARATIVE CI/CD PIPELINES USING JENKINS
+================================================================================
+
+--------------------------------------------------------------------------------
+HOW AND WHERE TO WORK (EASY REFERENCE)
+--------------------------------------------------------------------------------
+1. JENKINS BROWSER ACCESS:
+   - Jenkins runs locally on port 8080.
+   - Open Google Chrome or Microsoft Edge and navigate to: http://localhost:8080
+   - Log in with your admin credentials configured on SAKEC-CYBER-PC11.
+
+2. COMMAND PROMPT WORK:
+   - Open Windows Command Prompt (Press Win + R -> type "cmd" -> Enter).
+   - Use it to verify Java 17+, check the Jenkins service, and commit the Jenkinsfile.
+
+3. WINDOWS COMPATIBILITY NOTE:
+   - The lab manual uses Linux shell steps (sh 'ls -l' and sh 'test -f index.html').
+   - On Windows 11 workstations, Jenkins agents execute batch scripts using "bat".
+   - Replace "sh 'ls -l'" with: bat "dir"
+   - Replace "sh 'test -f index.html'" with: bat "if not exist index.html exit /b 1"
+   All scripts below are pre-calibrated for Windows cmd/bat execution!
+
+================================================================================
+STEP 00: PREREQUISITE VERIFICATION (JDK 17+ & JENKINS RUNNING)
+================================================================================
+[WHERE TO WORK]: Inside Windows Command Prompt.
+
+[COMMANDS TO PASTE]:
+java -version
+sc query jenkins
+netstat -ano | findstr :8080
+
+[WHAT YOU SHOULD SEE]:
+openjdk version "17.0.x" ...
+STATE              : 4  RUNNING
+TCP    0.0.0.0:8080           0.0.0.0:0              LISTENING
+
+(If Jenkins service is stopped, start it with: net start jenkins)
+
+================================================================================
+STEP 01: JOB 1 - DECLARATIVE PIPELINE (portfolio-declarative-pipeline)
+================================================================================
+[WHERE TO WORK]: Inside Jenkins Web Interface (http://localhost:8080).
+
+[INSTRUCTIONS]:
+1. Click "New Item" from left sidebar.
+2. Enter name: portfolio-declarative-pipeline
+3. Select "Pipeline" and click "OK".
+4. Scroll down to the "Pipeline" section.
+5. Definition: Keep as "Pipeline script".
+6. In the Script text area, paste the following Declarative code:
+
+----------------- COPY CODE BELOW FOR DECLARATIVE PIPELINE -----------------
+pipeline {
+    agent any
+    environment {
+        APP_NAME = 'portfolio-website'
+    }
+    stages {
+        stage('Checkout') {
+            steps {
+                echo 'Checking out portfolio source code from GitHub...'
+                git branch: 'main', url: 'https://github.com/YashWaghdhare/portfolio-website.git'
+            }
+        }
+        stage('Build') {
+            steps {
+                echo "Building application: ${APP_NAME}"
+                bat 'dir'
+            }
+        }
+        stage('Test') {
+            steps {
+                echo 'Executing static integrity assertions...'
+                bat 'if not exist index.html (echo Missing index.html && exit /b 1) else (echo index.html verified successfully)'
+                echo 'Static test phase completed with zero anomalies.'
+            }
+        }
+        stage('Deploy') {
+            steps {
+                echo "Deploying ${APP_NAME} to local staging environment..."
+                echo 'Portfolio artifacts staged successfully.'
+            }
+        }
+    }
+    post {
+        success {
+            echo '========================================='
+            echo 'DECLARATIVE PIPELINE EXECUTION SUCCEEDED!'
+            echo '========================================='
+        }
+        failure {
+            echo '========================================='
+            echo 'DECLARATIVE PIPELINE EXECUTION FAILED!'
+            echo '========================================='
+        }
+        always {
+            echo 'Archiving build metrics and cleaning execution context.'
+        }
+    }
+}
+----------------------------------------------------------------------------
+
+7. Click "Save".
+8. Click "Build Now" from the left menu.
+9. Inspect Stage View (all 4 stages green) and Console Output.
+
+================================================================================
+STEP 02: JOB 2 - SCRIPTED PIPELINE (portfolio-scripted-pipeline)
+================================================================================
+[WHERE TO WORK]: Inside Jenkins Web Interface (http://localhost:8080).
+
+[INSTRUCTIONS]:
+1. Click "Dashboard" -> "New Item".
+2. Enter name: portfolio-scripted-pipeline
+3. Select "Pipeline" and click "OK".
+4. Scroll down to "Pipeline" section -> Definition: "Pipeline script".
+5. In the Script text area, paste the following Scripted Groovy code:
+
+------------------- COPY CODE BELOW FOR SCRIPTED PIPELINE ------------------
+node {
+    def appName = 'portfolio-website'
+    try {
+        stage('Checkout') {
+            echo "Node allocated: ${env.NODE_NAME}"
+            git branch: 'main', url: 'https://github.com/YashWaghdhare/portfolio-website.git'
+        }
+        stage('Build') {
+            echo "Compiling and packaging: ${appName}"
+            bat 'dir'
+        }
+        stage('Test') {
+            echo 'Running Groovy-wrapped test stage...'
+            bat 'if not exist index.html (echo Missing index.html && exit /b 1) else (echo index.html verified successfully)'
+            echo 'Test assertions passed.'
+        }
+        stage('Deploy') {
+            echo "Deploying ${appName} artifact to distribution target..."
+        }
+        echo '======================================'
+        echo 'SCRIPTED PIPELINE EXECUTION SUCCEEDED!'
+        echo '======================================'
+    } catch (err) {
+        echo '======================================'
+        echo "SCRIPTED PIPELINE FAILED: ${err.getMessage()}"
+        echo '======================================'
+        throw err
+    } finally {
+        echo 'Cleaning allocated workspace on node.'
+    }
+}
+----------------------------------------------------------------------------
+
+6. Click "Save".
+7. Click "Build Now" and inspect Console Output (Build #1 SUCCESS).
+
+================================================================================
+STEP 03: SIMULATE INTENTIONAL BUILD FAILURE IN BOTH PIPELINES
+================================================================================
+[WHERE TO WORK]: Inside Jenkins Web Interface.
+
+[PURPOSE]: Verify that the post { failure } block in Declarative and the catch
+block in Scripted intercept failed commands and mark the build RED (FAILURE).
+
+A. FOR DECLARATIVE PIPELINE:
+   1. Open "portfolio-declarative-pipeline" -> Click "Configure".
+   2. In the "Test" stage, change the check to search for non-existent "missing_file.html":
+      bat 'if not exist missing_file.html exit /b 1'
+   3. Click "Save" -> "Build Now".
+   4. Build #2 FAILS in "Test" stage (Red box in Stage View).
+   5. Observe Console Output printing: "DECLARATIVE PIPELINE EXECUTION FAILED!".
+   6. Revert back to index.html and run Build #3 (restores GREEN).
+
+B. FOR SCRIPTED PIPELINE:
+   1. Open "portfolio-scripted-pipeline" -> Click "Configure".
+   2. In the "Test" stage, change the command to:
+      bat 'if not exist missing_file.html exit /b 1'
+   3. Click "Save" -> "Build Now".
+   4. Build #2 FAILS, printing catch message: "SCRIPTED PIPELINE FAILED".
+   5. Revert back to index.html and run Build #3.
+
+================================================================================
+STEP 04: STORE PIPELINE AS A Jenkinsfile IN GITHUB REPOSITORY
+================================================================================
+[WHERE TO WORK]: Inside Windows Command Prompt.
+
+[COMMANDS TO PASTE]:
+cd C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website
+
+(Create Jenkinsfile in repo root):
+echo pipeline { > Jenkinsfile
+echo     agent any >> Jenkinsfile
+echo     environment { >> Jenkinsfile
+echo         APP_NAME = 'portfolio-website' >> Jenkinsfile
+echo     } >> Jenkinsfile
+echo     stages { >> Jenkinsfile
+echo         stage('Checkout') { >> Jenkinsfile
+echo             steps { >> Jenkinsfile
+echo                 echo 'Pulling repository code...' >> Jenkinsfile
+echo                 checkout scm >> Jenkinsfile
+echo             } >> Jenkinsfile
+echo         } >> Jenkinsfile
+echo         stage('Build') { >> Jenkinsfile
+echo             steps { >> Jenkinsfile
+echo                 echo "Building ${APP_NAME}" >> Jenkinsfile
+echo                 bat 'dir' >> Jenkinsfile
+echo             } >> Jenkinsfile
+echo         } >> Jenkinsfile
+echo         stage('Test') { >> Jenkinsfile
+echo             steps { >> Jenkinsfile
+echo                 bat 'if not exist index.html exit /b 1' >> Jenkinsfile
+echo                 echo 'Static verification passed' >> Jenkinsfile
+echo             } >> Jenkinsfile
+echo         } >> Jenkinsfile
+echo         stage('Deploy') { >> Jenkinsfile
+echo             steps { >> Jenkinsfile
+echo                 echo 'Deploying personal portfolio website...' >> Jenkinsfile
+echo             } >> Jenkinsfile
+echo         } >> Jenkinsfile
+echo     } >> Jenkinsfile
+echo     post { >> Jenkinsfile
+echo         success { echo 'Pipeline SCM Succeeded' } >> Jenkinsfile
+echo         failure { echo 'Pipeline SCM Failed' } >> Jenkinsfile
+echo     } >> Jenkinsfile
+echo } >> Jenkinsfile
+
+git add Jenkinsfile
+git commit -m "ci: add Declarative Jenkinsfile for automated CI/CD pipeline"
+git push origin main
+
+================================================================================
+STEP 05: JOB 3 - PIPELINE FROM SCM (portfolio-scm-pipeline)
+================================================================================
+[WHERE TO WORK]: Inside Jenkins Web Interface (http://localhost:8080).
+
+[INSTRUCTIONS]:
+1. Click "New Item" -> Enter: portfolio-scm-pipeline -> Select "Pipeline" -> "OK".
+2. Scroll to "Pipeline" section:
+   - Definition: Select "Pipeline script from SCM"
+   - SCM: Select "Git"
+   - Repository URL: https://github.com/YashWaghdhare/portfolio-website.git
+   - Branch Specifier: */main
+   - Script Path: Jenkinsfile
+3. Click "Save".
+4. Click "Build Now".
+5. Jenkins automatically clones GitHub, discovers the Jenkinsfile, and runs
+   all stages successfully with zero manual script input!
+
+================================================================================
+                   EXPERIMENT 03 EXECUTION SUCCESSFULLY COMPLETED
+================================================================================
