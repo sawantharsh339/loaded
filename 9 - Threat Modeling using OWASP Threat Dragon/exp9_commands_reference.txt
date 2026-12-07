@@ -1,7 +1,12 @@
 ================================================================================
-SAKEC CYBER SECURITY ENGINEERING - DEVSECOPS LAB (CSLOR2VS301)
-EXPERIMENT 09: STRIDE THREAT MODELING & DAST VULNERABILITY AUDITING
-WORKSTATION ID: SAKEC-CYBER-PC11 | USER: Yash Waghdhare | BATCH: 2024-2028
+  SHAH & ANCHOR KUTCHHI ENGINEERING COLLEGE (SAKEC), CHEMBUR, MUMBAI
+  DEPARTMENT OF CYBER SECURITY | ACADEMIC YEAR: 2026-2027
+  T.Y. B.TECH (SEMESTER V, BATCH 2024-2028) - DEVSECOPS LAB (CSLOR2VS301)
+
+  STUDENT NAME  : Yash Waghdhare
+  WORKSTATION   : SAKEC-CYBER-PC11
+  BASE FOLDER   : C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp9\threat-model-zap
+  EXPERIMENT 09 : STRIDE THREAT MODELING (OWASP THREAT DRAGON) & DAST AUDITING
 ================================================================================
 
 HOW TO USE THIS COMMAND REFERENCE:
@@ -10,29 +15,43 @@ HOW TO USE THIS COMMAND REFERENCE:
 - Follow the directory paths marked in [WHERE TO WORK] for each step.
 
 --------------------------------------------------------------------------------
-STEP 0: ENVIRONMENT VERIFICATION (DOCKER & NETWORK UTILITIES)
+STEP 0: ENVIRONMENT VERIFICATION (DOCKER, PYTHON & NETWORK UTILITIES)
 --------------------------------------------------------------------------------
 [WHERE TO WORK]: Run inside Command Prompt at C:\Users\SAKEC-CYBER-PC11
 
 docker --version
 docker info
+python --version
 curl --version
 
 --------------------------------------------------------------------------------
-STEP 1: CREATE EXPERIMENT DIRECTORY & POPULATE BASELINE WEB ASSETS
+STEP 1: CREATE EXPERIMENT DIRECTORY & VALIDATE STRIDE THREAT MODEL
 --------------------------------------------------------------------------------
 [WHERE TO WORK]: Run inside Command Prompt at C:\Users\SAKEC-CYBER-PC11
 
 cd Documents
+mkdir DevSecOps_Lab_Exp9
+cd DevSecOps_Lab_Exp9
 mkdir threat-model-zap
 cd threat-model-zap
 
+(Copy threat_model_stride.json and nginx.conf from your Experiment 9 practical folder into threat-model-zap)
+
+(Validate STRIDE threat model JSON structure via Python):
+python -m json.tool threat_model_stride.json > nul && echo STRIDE Threat Model JSON is valid!
+
+(Optional - Load threat_model_stride.json in OWASP Threat Dragon):
+1. Open OWASP Threat Dragon Desktop or Docker Web UI:
+   docker run -d --name threat-dragon -p 3000:3000 owasp/threat-dragon:stable
+2. Open http://localhost:3000 -> Import / Create STRIDE Data Flow Diagram (DFD).
+
+(Create baseline index.html):
 echo ^<!DOCTYPE html^>^<html^>^<head^>^<title^>Portfolio Web App^</title^>^</head^>^<body^>^<h1^>Yash Waghdhare Portfolio^</h1^>^<p^>SAKEC Cyber Security DevSecOps Lab^</p^>^</body^>^</html^> > index.html
 
 --------------------------------------------------------------------------------
 STEP 2: RUN INITIAL UNHARDENED WEB APPLICATION CONTAINER (PORT 8080)
 --------------------------------------------------------------------------------
-[WHERE TO WORK]: Run inside C:\Users\SAKEC-CYBER-PC11\Documents\threat-model-zap
+[WHERE TO WORK]: Run inside C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp9\threat-model-zap
 
 docker run -d --name web-baseline -p 8080:80 -v "%cd%":/usr/share/nginx/html:ro nginx:alpine
 docker ps --filter name=web-baseline
@@ -40,7 +59,7 @@ docker ps --filter name=web-baseline
 --------------------------------------------------------------------------------
 STEP 3: CONDUCT BASELINE RESPONSE HEADER & THREAT AUDIT (PRE-FIX)
 --------------------------------------------------------------------------------
-[WHERE TO WORK]: Run inside C:\Users\SAKEC-CYBER-PC11\Documents\threat-model-zap
+[WHERE TO WORK]: Run inside C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp9\threat-model-zap
 
 curl -I http://localhost:8080
 
@@ -53,7 +72,7 @@ Note the vulnerabilities identified in baseline response:
 --------------------------------------------------------------------------------
 STEP 4: APPLY DEFENSIVE REMEDIATION (DEPLOY HARDENED NGINX CONFIGURATION)
 --------------------------------------------------------------------------------
-[WHERE TO WORK]: Run inside C:\Users\SAKEC-CYBER-PC11\Documents\threat-model-zap
+[WHERE TO WORK]: Run inside C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp9\threat-model-zap
 
 Verify that nginx.conf is placed in the folder, then deploy the hardened container on port 8081:
 
@@ -63,7 +82,7 @@ docker ps
 --------------------------------------------------------------------------------
 STEP 5: POST-REMEDIATION AUDIT & THREAT MODEL VERIFICATION (PORT 8081)
 --------------------------------------------------------------------------------
-[WHERE TO WORK]: Run inside C:\Users\SAKEC-CYBER-PC11\Documents\threat-model-zap
+[WHERE TO WORK]: Run inside C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp9\threat-model-zap
 
 curl -I http://localhost:8081
 
@@ -77,7 +96,12 @@ Verify that all security quality gates and response headers are now enforced:
 --------------------------------------------------------------------------------
 STEP 6: RESOURCE AUDIT & GRACEFUL CONTAINER CLEANUP
 --------------------------------------------------------------------------------
-[WHERE TO WORK]: Run inside C:\Users\SAKEC-CYBER-PC11\Documents\threat-model-zap
+[WHERE TO WORK]: Run inside C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp9\threat-model-zap
 
 docker rm -f web-baseline web-hardened
+docker rm -f threat-dragon 2>nul || ver >nul
 docker ps -a
+
+================================================================================
+                   EXPERIMENT 09 EXECUTION SUCCESSFULLY COMPLETED
+================================================================================

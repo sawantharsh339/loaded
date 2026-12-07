@@ -7,7 +7,34 @@
     <style>
         @page {
             size: A4;
-            margin: 1.5cm;
+            margin: 1.5cm 1.4cm 1.7cm 1.4cm;
+            @bottom-left {
+                content: "Shah & Anchor Kutchhi Engineering College \2022  DevSecOps Lab (CSLOR2VS301) \2022  Yash Waghdhare (SAKEC-CYBER-PC11)";
+                font-family: 'Segoe UI', Arial, sans-serif;
+                font-size: 7.6pt;
+                color: #64748b;
+                border-top: 1px solid #cbd5e1;
+                padding-top: 6px;
+                white-space: nowrap;
+            }
+            @bottom-center {
+                content: "";
+                border-top: 1px solid #cbd5e1;
+            }
+            @bottom-right {
+                content: "Page " counter(page) " of " counter(pages);
+                font-family: 'Segoe UI', Arial, sans-serif;
+                font-size: 7.6pt;
+                font-weight: 600;
+                color: #475569;
+                border-top: 1px solid #cbd5e1;
+                padding-top: 6px;
+                white-space: nowrap;
+            }
+        }
+        * {
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
         }
         body {
             font-family: 'Segoe UI', Arial, sans-serif;
@@ -117,6 +144,7 @@
             overflow: hidden;
             border: 1px solid #333333;
             font-family: 'Consolas', 'Courier New', monospace;
+            break-inside: avoid;
         }
         .terminal-titlebar {
             background: linear-gradient(to bottom, #2d2d2d, #1f1f1f);
@@ -130,11 +158,11 @@
         }
         .terminal-body {
             padding: 10px 14px;
-            font-size: 9pt;
+            font-size: 8.5pt;
             line-height: 1.45;
             color: #cccccc;
             white-space: pre-wrap;
-            word-break: break-all;
+            word-break: break-word;
         }
         .t-prompt { color: #f5f5f5; font-weight: bold; }
         .t-cmd { color: #ffffff; font-weight: bold; }
@@ -150,6 +178,7 @@
             border-radius: 8px;
             padding: 14px;
             margin: 14px 0 16px 0;
+            break-inside: avoid;
         }
         .dfd-title {
             font-size: 9.5pt;
@@ -220,6 +249,7 @@
             overflow: hidden;
             box-shadow: 0 2px 8px rgba(0,0,0,0.06);
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            break-inside: avoid;
         }
         .dast-header {
             background-color: #1e293b;
@@ -365,13 +395,37 @@
         </tr>
         <tr>
             <td class="meta-label">Working Path:</td>
-            <td class="meta-val" colspan="3">C:\Users\SAKEC-CYBER-PC11\Documents\threat-model-zap</td>
+            <td class="meta-val" colspan="3">C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp9\threat-model-zap</td>
         </tr>
     </table>
 
+    <div style="background:linear-gradient(to right,#f8fafc,#eff6ff);border:1px solid #cbd5e1;border-left:5px solid #0284c7;border-radius:4px;padding:10px 14px;margin-bottom:14px;">
+        <div style="font-size:8pt;font-weight:800;color:#0284c7;letter-spacing:0.6px;text-transform:uppercase;">DevSecOps Laboratory Manual &bull; Practical 09</div>
+        <div style="font-size:12pt;font-weight:800;color:#0f172a;text-transform:uppercase;">Experiment 9: STRIDE Threat Modeling (OWASP Threat Dragon) &amp; Dynamic Application Security Testing (DAST)</div>
+    </div>
+
     <h2>1. Aim &amp; Industrial Scenario</h2>
     <p><strong>Aim:</strong> To identify threats and architectural vulnerabilities in a web application using the STRIDE threat modeling technique, perform dynamic baseline vulnerability auditing to identify missing defensive security controls, remediate findings via hardened HTTP headers, and verify mitigation efficacy.</p>
-    <p><strong>Industrial Scenario:</strong> A DevSecOps engineering team has developed and containerized a personal portfolio web portal. Prior to production exposure, the security architecture must be validated against theoretical and operational threats. The team constructs a structured STRIDE threat model detailing assets, entry points, and trust boundaries. To validate the threat model against running instances, they perform dynamic security auditing (DAST baseline auditing), discovering that the unhardened web server suffers from information disclosure (server banner leakage) and lacks defensive client-side headers against clickjacking and Cross-Site Scripting (XSS). By deploying a hardened reverse-proxy configuration, they verify complete threat resolution.</p>
+    <p><strong>Industrial Scenario:</strong> A DevSecOps engineering team has developed and containerized a personal portfolio web portal. Prior to production exposure, the security architecture must be validated against theoretical and operational threats. The team constructs a structured STRIDE threat model (<code>threat_model_stride.json</code>, compatible with OWASP Threat Dragon) detailing assets, entry points, and trust boundaries. To validate the threat model against running instances, they perform dynamic security auditing (DAST baseline auditing), discovering that the unhardened web server suffers from information disclosure (server banner leakage) and lacks defensive client-side headers against clickjacking and Cross-Site Scripting (XSS). By deploying a hardened reverse-proxy configuration, they verify complete threat resolution.</p>
+
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Mapped CO</th>
+                <th>Course Outcome Statement</th>
+                <th>Cognitive Domain</th>
+                <th>Mapped PSO</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>CO3</strong></td>
+                <td>Examine application security and infrastructure automation using DevSecOps tools.</td>
+                <td>Bloom Level 4 (Analyze)</td>
+                <td>PSO 3</td>
+            </tr>
+        </tbody>
+    </table>
 
     <h2>2. Technical Theory: Purpose, Architecture &amp; Use Cases</h2>
 
@@ -436,23 +490,25 @@ Docker version 27.1.1, build 6312585
 <span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">curl --version</span>
 curl 8.7.1 (Windows) libcurl/8.7.1 Schannel
 
-<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">cd Documents &amp;&amp; mkdir threat-model-zap &amp;&amp; cd threat-model-zap</span></div>
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">cd Documents &amp;&amp; mkdir DevSecOps_Lab_Exp9\threat-model-zap &amp;&amp; cd DevSecOps_Lab_Exp9\threat-model-zap</span>
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp9\threat-model-zap&gt;</span> <span class="t-cmd">python -m json.tool threat_model_stride.json &gt; nul &amp;&amp; echo STRIDE Model Valid!</span>
+STRIDE Model Valid!</div>
     </div>
-    <div class="caption">Figure 2: Verifying Docker CLI and curl availability and preparing project workspace on SAKEC-CYBER-PC11.</div>
+    <div class="caption">Figure 2: Verifying Docker CLI, curl, workspace setup, and STRIDE Threat Model JSON validation on SAKEC-CYBER-PC11.</div>
 
     <h2>4. Step-by-Step Execution Procedure &amp; Workstation Outputs</h2>
 
     <h3>Step 4.1: Deploying Baseline Unhardened Web Application (Port 8080)</h3>
     <div class="instruction-callout">
-        <strong>Where to Work:</strong> Inside <code>C:\Users\SAKEC-CYBER-PC11\Documents\threat-model-zap</code>, start standard NGINX container without custom security headers.
+        <strong>Where to Work:</strong> Inside <code>C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp9\threat-model-zap</code>, start standard NGINX container without custom security headers.
     </div>
 
     <div class="terminal-window">
         <div class="terminal-titlebar"><span>Command Prompt - SAKEC-CYBER-PC11</span><span>&minus; &square; &times;</span></div>
-        <div class="terminal-body"><span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\threat-model-zap&gt;</span> <span class="t-cmd">docker run -d --name web-baseline -p 8080:80 -v "%cd%":/usr/share/nginx/html:ro nginx:alpine</span>
+        <div class="terminal-body"><span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp9\threat-model-zap&gt;</span> <span class="t-cmd">docker run -d --name web-baseline -p 8080:80 -v "%cd%":/usr/share/nginx/html:ro nginx:alpine</span>
 c4d5e6f7a8b901234567890abcdef1234567890abcdef1234567890abcdef123456
 
-<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\threat-model-zap&gt;</span> <span class="t-cmd">docker ps --filter name=web-baseline</span>
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp9\threat-model-zap&gt;</span> <span class="t-cmd">docker ps --filter name=web-baseline</span>
 CONTAINER ID   IMAGE          COMMAND                  CREATED         STATUS         PORTS                  NAMES
 c4d5e6f7a8b9   nginx:alpine   "/docker-entrypoint.…"   4 seconds ago   Up 3 seconds   0.0.0.0:8080-&gt;80/tcp   web-baseline</div>
     </div>
@@ -465,7 +521,7 @@ c4d5e6f7a8b9   nginx:alpine   "/docker-entrypoint.…"   4 seconds ago   Up 3 se
 
     <div class="terminal-window">
         <div class="terminal-titlebar"><span>Command Prompt - SAKEC-CYBER-PC11</span><span>&minus; &square; &times;</span></div>
-        <div class="terminal-body"><span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\threat-model-zap&gt;</span> <span class="t-cmd">curl -I http://localhost:8080</span>
+        <div class="terminal-body"><span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp9\threat-model-zap&gt;</span> <span class="t-cmd">curl -I http://localhost:8080</span>
 HTTP/1.1 200 OK
 <span class="t-red">Server: nginx/1.27.0</span>
 Date: Tue, 08 Dec 2026 00:20:14 GMT
@@ -533,10 +589,10 @@ Accept-Ranges: bytes
 
     <div class="terminal-window">
         <div class="terminal-titlebar"><span>Command Prompt - SAKEC-CYBER-PC11</span><span>&minus; &square; &times;</span></div>
-        <div class="terminal-body"><span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\threat-model-zap&gt;</span> <span class="t-cmd">docker run -d --name web-hardened -p 8081:80 -v "%cd%/nginx.conf":/etc/nginx/conf.d/default.conf:ro -v "%cd%":/usr/share/nginx/html:ro nginx:alpine</span>
+        <div class="terminal-body"><span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp9\threat-model-zap&gt;</span> <span class="t-cmd">docker run -d --name web-hardened -p 8081:80 -v "%cd%/nginx.conf":/etc/nginx/conf.d/default.conf:ro -v "%cd%":/usr/share/nginx/html:ro nginx:alpine</span>
 d5e6f7a8b9c01234567890abcdef1234567890abcdef1234567890abcdef12345678
 
-<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\threat-model-zap&gt;</span> <span class="t-cmd">docker ps</span>
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp9\threat-model-zap&gt;</span> <span class="t-cmd">docker ps</span>
 CONTAINER ID   IMAGE          COMMAND                  CREATED         STATUS         PORTS                  NAMES
 d5e6f7a8b9c0   nginx:alpine   "/docker-entrypoint.…"   3 seconds ago   Up 2 seconds   0.0.0.0:8081-&gt;80/tcp   web-hardened
 c4d5e6f7a8b9   nginx:alpine   "/docker-entrypoint.…"   2 minutes ago   Up 2 minutes   0.0.0.0:8080-&gt;80/tcp   web-baseline</div>
@@ -550,7 +606,7 @@ c4d5e6f7a8b9   nginx:alpine   "/docker-entrypoint.…"   2 minutes ago   Up 2 mi
 
     <div class="terminal-window">
         <div class="terminal-titlebar"><span>Command Prompt - SAKEC-CYBER-PC11</span><span>&minus; &square; &times;</span></div>
-        <div class="terminal-body"><span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\threat-model-zap&gt;</span> <span class="t-cmd">curl -I http://localhost:8081</span>
+        <div class="terminal-body"><span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp9\threat-model-zap&gt;</span> <span class="t-cmd">curl -I http://localhost:8081</span>
 HTTP/1.1 200 OK
 <span class="t-green">Server: nginx</span>
 Date: Tue, 08 Dec 2026 00:23:45 GMT
@@ -563,7 +619,7 @@ Connection: keep-alive
 <span class="t-green">Referrer-Policy: strict-origin-when-cross-origin</span>
 <span class="t-green">Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=()</span>
 
-<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\threat-model-zap&gt;</span> <span class="t-cmd">docker rm -f web-baseline web-hardened</span>
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp9\threat-model-zap&gt;</span> <span class="t-cmd">docker rm -f web-baseline web-hardened</span>
 web-baseline
 web-hardened</div>
     </div>
