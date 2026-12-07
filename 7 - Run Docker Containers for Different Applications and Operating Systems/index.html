@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yash Waghdhare | Multi-Environment Container Portfolio</title>
+    <style>
+        :root {
+            --bg-primary: #0b1120;
+            --bg-secondary: #1e293b;
+            --bg-card: #0f172a;
+            --accent: #38bdf8;
+            --accent-glow: rgba(56, 189, 248, 0.15);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border-color: #334155;
+            --success: #22c55e;
+            --warning: #f59e0b;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+        }
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        header {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            border-bottom: 1px solid var(--border-color);
+            z-index: 100;
+        }
+        nav {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #0284c7, #38bdf8);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1rem;
+            color: #ffffff;
+        }
+        .brand-text {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        .brand-text span {
+            color: var(--accent);
+        }
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            margin-left: 1.5rem;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: color 0.2s ease;
+        }
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--accent);
+        }
+        main {
+            flex: 1;
+            max-width: 1100px;
+            margin: 2.5rem auto;
+            padding: 0 2rem;
+            width: 100%;
+        }
+        .hero {
+            text-align: center;
+            padding: 2.5rem 1rem;
+            background: radial-gradient(circle at center, rgba(56, 189, 248, 0.08) 0%, transparent 70%);
+            border-radius: 16px;
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            margin-bottom: 3rem;
+        }
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--accent-glow);
+            color: var(--accent);
+            border: 1px solid var(--accent);
+            padding: 0.35rem 0.9rem;
+            border-radius: 9999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 1.2rem;
+        }
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--success);
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 8px var(--success);
+        }
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 0.8rem;
+            letter-spacing: -0.5px;
+        }
+        .hero p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            max-width: 700px;
+            margin: 0 auto 1.5rem;
+        }
+        .host-meta {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+        .host-meta span {
+            background: var(--bg-secondary);
+            padding: 4px 10px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+        }
+        .section-header {
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.75rem;
+        }
+        .section-header h2 {
+            font-size: 1.5rem;
+            color: var(--text-primary);
+        }
+        .section-tag {
+            font-size: 0.85rem;
+            color: var(--accent);
+            font-weight: 600;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3.5rem;
+        }
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 1.5rem;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent);
+        }
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        .card-tag {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 2px 8px;
+            border-radius: 4px;
+            background: #1e293b;
+            color: #38bdf8;
+            border: 1px solid var(--border-color);
+        }
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.75rem;
+            color: var(--success);
+            font-weight: 600;
+        }
+        .card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+        .card p {
+            font-size: 0.92rem;
+            color: var(--text-secondary);
+            margin-bottom: 1.2rem;
+        }
+        .card-specs {
+            background-color: var(--bg-secondary);
+            border-radius: 6px;
+            padding: 0.75rem 1rem;
+            font-family: 'Consolas', monospace;
+            font-size: 0.82rem;
+            color: #cbd5e1;
+            margin-bottom: 1rem;
+        }
+        .spec-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 3px;
+        }
+        .spec-row:last-child {
+            margin-bottom: 0;
+        }
+        .spec-key {
+            color: #94a3b8;
+        }
+        .spec-val {
+            color: #38bdf8;
+            font-weight: 600;
+        }
+        .footer-bar {
+            border-top: 1px solid var(--border-color);
+            background-color: rgba(15, 23, 42, 0.9);
+            padding: 1.5rem 2rem;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <nav>
+            <div class="brand">
+                <div class="logo-icon">YW</div>
+                <div class="brand-text">Yash <span>Waghdhare</span></div>
+            </div>
+            <div class="nav-links">
+                <a href="#overview" class="active">Overview</a>
+                <a href="#services">Active Services</a>
+                <a href="#os-matrix">Multi-OS Tests</a>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero" id="overview">
+            <div class="badge">
+                <span class="pulse-dot"></span>
+                Volume Mounted Container Live &bull; Port 8082
+            </div>
+            <h1>Multi-Environment Containerization Hub</h1>
+            <p>Third Year B.Tech Cyber Security student at Shah & Anchor Kutchhi Engineering College (SAKEC). This portal validates real-time application isolation, runtime version segregation, and host file sharing via read-only bind mounts.</p>
+            <div class="host-meta">
+                <span>Workstation: SAKEC-CYBER-PC11</span>
+                <span>Host OS: Windows 11 (WSL2 Kernel)</span>
+                <span>Container: nginx:alpine (Port 8082)</span>
+                <span>Mount: %cd% &rarr; /usr/share/nginx/html:ro</span>
+            </div>
+        </section>
+
+        <div class="section-header" id="services">
+            <h2>Active Micro-Services on Workstation</h2>
+            <div class="section-tag">Docker Container Isolation (Exp 7)</div>
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <div class="card-top">
+                    <span class="card-tag">Web Server</span>
+                    <span class="status-pill"><span class="pulse-dot"></span> Up 8080</span>
+                </div>
+                <h3>Nginx Web Server</h3>
+                <p>Standard official Alpine NGINX reverse-proxy container running independently on host port 8080 without interfering with other web daemons.</p>
+                <div class="card-specs">
+                    <div class="spec-row"><span class="spec-key">Image:</span><span class="spec-val">nginx:alpine (~41 MB)</span></div>
+                    <div class="spec-row"><span class="spec-key">Port Map:</span><span class="spec-val">0.0.0.0:8080 &rarr; 80/tcp</span></div>
+                    <div class="spec-row"><span class="spec-key">Status:</span><span class="spec-val">Up (Isolated PID)</span></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-top">
+                    <span class="card-tag">Web Server</span>
+                    <span class="status-pill"><span class="pulse-dot"></span> Up 8081</span>
+                </div>
+                <h3>Apache HTTP Server</h3>
+                <p>Apache HTTPD web server running concurrently on host port 8081, demonstrating multiple heterogeneous web engines co-existing on a single host.</p>
+                <div class="card-specs">
+                    <div class="spec-row"><span class="spec-key">Image:</span><span class="spec-val">httpd:alpine (~55 MB)</span></div>
+                    <div class="spec-row"><span class="spec-key">Port Map:</span><span class="spec-val">0.0.0.0:8081 &rarr; 80/tcp</span></div>
+                    <div class="spec-row"><span class="spec-key">Status:</span><span class="spec-val">Up (Isolated PID)</span></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-top">
+                    <span class="card-tag">In-Memory Cache</span>
+                    <span class="status-pill"><span class="pulse-dot"></span> Up 6379</span>
+                </div>
+                <h3>Redis Database Engine</h3>
+                <p>In-memory key-value data store instantiated without installing local C compilers or background Windows Redis services. Tested via CLI ping/set/get.</p>
+                <div class="card-specs">
+                    <div class="spec-row"><span class="spec-key">Image:</span><span class="spec-val">redis:alpine (~45 MB)</span></div>
+                    <div class="spec-row"><span class="spec-key">CLI Test:</span><span class="spec-val">PING &rarr; PONG (Verified)</span></div>
+                    <div class="spec-row"><span class="spec-key">Key/Val:</span><span class="spec-val">course = devsecops</span></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-top">
+                    <span class="card-tag">Bind Volume</span>
+                    <span class="status-pill"><span class="pulse-dot"></span> Active 8082</span>
+                </div>
+                <h3>Live Bind Mount Portal</h3>
+                <p>This active webpage is served directly from the Windows 11 host filesystem into container webroot using <code>-v "%cd%":/usr/share/nginx/html:ro</code>.</p>
+                <div class="card-specs">
+                    <div class="spec-row"><span class="spec-key">Host Path:</span><span class="spec-val">%cd% (Live Folder)</span></div>
+                    <div class="spec-row"><span class="spec-key">Permissions:</span><span class="spec-val">Read-Only (:ro)</span></div>
+                    <div class="spec-row"><span class="spec-key">Endpoint:</span><span class="spec-val">http://localhost:8082</span></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer-bar">
+        <p>&copy; 2026 Yash Waghdhare &bull; SAKEC Cyber Security Engineering (Sem V) &bull; DevSecOps Lab Experiment 7 &bull; Workstation SAKEC-CYBER-PC11</p>
+    </footer>
+
+</body>
+</html>

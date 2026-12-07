@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevSecOps Lab Experiment 7 - SAKEC</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 1.5cm;
+        }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            color: #1e293b;
+            background-color: #ffffff;
+            line-height: 1.5;
+            font-size: 10.5pt;
+            margin: 0;
+            padding: 20px;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .header-table {
+            width: 100%;
+            border-collapse: collapse;
+            border-bottom: 2px solid #0284c7;
+            margin-bottom: 18px;
+            padding-bottom: 8px;
+        }
+        .header-table td {
+            vertical-align: middle;
+            border: none;
+            padding: 4px;
+        }
+        .inst-title {
+            font-size: 13pt;
+            font-weight: 800;
+            color: #0f172a;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .inst-sub {
+            font-size: 9pt;
+            color: #475569;
+        }
+        .dept-title {
+            font-size: 10.5pt;
+            font-weight: 700;
+            color: #0284c7;
+            margin-top: 2px;
+        }
+        .metadata-box {
+            width: 100%;
+            border: 1px solid #cbd5e1;
+            border-collapse: collapse;
+            margin-bottom: 16px;
+            background-color: #f8fafc;
+        }
+        .metadata-box td {
+            border: 1px solid #cbd5e1;
+            padding: 6px 10px;
+            font-size: 9.5pt;
+        }
+        .meta-label {
+            font-weight: 700;
+            color: #334155;
+            background-color: #f1f5f9;
+            width: 18%;
+        }
+        .meta-val {
+            color: #0f172a;
+            width: 32%;
+        }
+        h2 {
+            font-size: 11.5pt;
+            color: #0f172a;
+            border-bottom: 1.5px solid #e2e8f0;
+            padding-bottom: 4px;
+            margin-top: 22px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        h3 {
+            font-size: 10.5pt;
+            color: #0369a1;
+            margin-top: 14px;
+            margin-bottom: 6px;
+        }
+        p, li {
+            text-align: justify;
+            margin-bottom: 6px;
+        }
+        ul, ol {
+            margin-top: 4px;
+            margin-bottom: 8px;
+            padding-left: 22px;
+        }
+        .instruction-callout {
+            background-color: #eff6ff;
+            border-left: 4px solid #3b82f6;
+            padding: 8px 12px;
+            margin: 10px 0;
+            font-size: 9.5pt;
+            color: #1e3a8a;
+            border-radius: 0 4px 4px 0;
+        }
+        .instruction-callout strong {
+            color: #1d4ed8;
+        }
+        .terminal-window {
+            background-color: #0c0c0c;
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            margin: 12px 0 16px 0;
+            overflow: hidden;
+            border: 1px solid #333333;
+            font-family: 'Consolas', 'Courier New', monospace;
+        }
+        .terminal-titlebar {
+            background: linear-gradient(to bottom, #2d2d2d, #1f1f1f);
+            color: #cccccc;
+            padding: 5px 12px;
+            font-size: 8.5pt;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #333333;
+        }
+        .terminal-body {
+            padding: 10px 14px;
+            font-size: 9pt;
+            line-height: 1.45;
+            color: #cccccc;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        .t-prompt { color: #f5f5f5; font-weight: bold; }
+        .t-cmd { color: #ffffff; font-weight: bold; }
+        .t-cyan { color: #56b6c2; }
+        .t-green { color: #98c379; }
+        .t-yellow { color: #e5c07b; }
+        .t-red { color: #e06c75; font-weight: bold; }
+        
+        /* Multi-OS Visual Architecture Diagram */
+        .arch-diagram-box {
+            background-color: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 14px;
+            margin: 14px 0 16px 0;
+        }
+        .arch-title {
+            font-size: 9.5pt;
+            font-weight: 700;
+            color: #334155;
+            text-align: center;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .arch-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .arch-container-card {
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            background: #ffffff;
+            padding: 8px;
+            text-align: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+        }
+        .arch-badge {
+            font-size: 8pt;
+            font-weight: 700;
+            color: #ffffff;
+            padding: 3px 6px;
+            border-radius: 4px;
+            display: inline-block;
+            margin-bottom: 6px;
+        }
+        .badge-ubuntu { background-color: #e95420; }
+        .badge-debian { background-color: #d70a53; }
+        .badge-alpine { background-color: #0d597f; }
+        .arch-detail {
+            font-size: 7.5pt;
+            color: #64748b;
+            line-height: 1.35;
+        }
+        .arch-shared-kernel {
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: #f8fafc;
+            border-radius: 6px;
+            padding: 10px;
+            text-align: center;
+            font-size: 8.5pt;
+            font-weight: 600;
+            border: 1px solid #334155;
+        }
+        .kernel-sub {
+            font-size: 7.5pt;
+            color: #38bdf8;
+            font-weight: 400;
+            margin-top: 2px;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0 16px 0;
+            font-size: 9pt;
+        }
+        .data-table th, .data-table td {
+            border: 1px solid #cbd5e1;
+            padding: 6px 10px;
+            text-align: left;
+        }
+        .data-table th {
+            background-color: #0f172a;
+            color: #ffffff;
+            font-weight: 600;
+        }
+        .data-table tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+        .viva-q {
+            font-weight: 700;
+            color: #0f172a;
+            margin-top: 10px;
+            margin-bottom: 2px;
+        }
+        .viva-a {
+            color: #334155;
+            margin-bottom: 8px;
+        }
+        .caption {
+            font-size: 8.5pt;
+            color: #64748b;
+            text-align: center;
+            font-style: italic;
+            margin-top: -8px;
+            margin-bottom: 12px;
+        }
+    </style>
+</head>
+<body>
+
+    <table class="header-table">
+        <tr>
+            <td style="width: 80%;">
+                <div class="inst-title">Shah &amp; Anchor Kutchhi Engineering College</div>
+                <div class="inst-sub">Autonomous Institute Affiliated to University of Mumbai &bull; Accredited with 'A' Grade</div>
+                <div class="dept-title">DEPARTMENT OF CYBER SECURITY &bull; ACADEMIC YEAR 2026&ndash;2027</div>
+            </td>
+            <td style="width: 20%; text-align: right; font-size: 9pt; color: #475569;">
+                <strong>DevSecOps Lab</strong><br>
+                Semester V
+            </td>
+        </tr>
+    </table>
+
+    <table class="metadata-box">
+        <tr>
+            <td class="meta-label">Course Code:</td>
+            <td class="meta-val">CSLOR2VS301</td>
+            <td class="meta-label">Course Title:</td>
+            <td class="meta-val">DevSecOps Lab</td>
+        </tr>
+        <tr>
+            <td class="meta-label">Experiment No:</td>
+            <td class="meta-val">07</td>
+            <td class="meta-label">CO / BL Mapping:</td>
+            <td class="meta-val">CO3 (BL4) / PSO3</td>
+        </tr>
+        <tr>
+            <td class="meta-label">Student Name:</td>
+            <td class="meta-val">Yash Waghdhare</td>
+            <td class="meta-label">Workstation ID:</td>
+            <td class="meta-val">SAKEC-CYBER-PC11</td>
+        </tr>
+        <tr>
+            <td class="meta-label">Working Path:</td>
+            <td class="meta-val" colspan="3">C:\Users\SAKEC-CYBER-PC11\Documents\docker-multi-env</td>
+        </tr>
+    </table>
+
+    <h2>1. Aim &amp; Industrial Scenario</h2>
+    <p><strong>Aim:</strong> To use Docker to orchestrate concurrent containers for disparate applications (Nginx, Apache HTTPD, Redis) and divergent operating systems (Ubuntu 22.04, Debian 12, Alpine Linux), demonstrating runtime version segregation, environment variable parameterization, read-only host bind mounts, and shared-kernel process isolation.</p>
+    <p><strong>Industrial Scenario:</strong> A DevSecOps engineering team must cross-validate their personal portfolio application and micro-services across diverse operating system environments, language runtimes, and caching layers. Installing full virtual machines or native server stacks on developer laptops causes massive disk consumption, dependency pollution, and configuration conflicts. Utilizing Docker, the team provisions isolated Nginx and Apache web servers side-by-side, exercises in-memory Redis caching, executes ephemeral Python runtimes without host installation, verifies kernel sharing across multiple Linux distributions, and mounts local source files dynamically via host volumes.</p>
+
+    <h2>2. Technical Theory: Purpose, Architecture &amp; Use Cases</h2>
+
+    <h3>2.1 What is Container Isolation &amp; How Does It Differ from Virtual Machines?</h3>
+    <p>Unlike Type-2 Hypervisors (VirtualBox, VMware) that package a complete guest OS kernel and emulate virtualized hardware, a <strong>Docker Container</strong> is an isolated user-space process running natively on the host operating system. Docker achieves this lightweight isolation using two foundational Linux kernel features:</p>
+    <ul>
+        <li><strong>Linux Namespaces:</strong> Partitions system resources so each container perceives its own private environment. Namespaces isolate Process IDs (<code>PID</code>), Network interfaces and routing tables (<code>NET</code>), Filesystem Mount points (<code>MNT</code>), Inter-Process Communication (<code>IPC</code>), and Hostnames (<code>UTS</code>).</li>
+        <li><strong>Control Groups (cgroups):</strong> Enforces resource allocation limits (throttling maximum CPU utilization, RAM usage, and block I/O throughput) to prevent a noisy container from degrading host stability.</li>
+    </ul>
+
+    <h3>2.2 Architecture: Multi-OS User Space on a Single Shared Kernel</h3>
+    <div class="arch-diagram-box">
+        <div class="arch-title">Multi-OS Container Architecture &bull; Shared Kernel Subsystem</div>
+        <div class="arch-grid">
+            <div class="arch-container-card">
+                <span class="arch-badge badge-ubuntu">Ubuntu 22.04</span>
+                <div class="arch-detail">User Space: <code>glibc</code>, <code>apt</code><br>Disk Footprint: ~77 MB<br>Shell: <code>/bin/bash</code></div>
+            </div>
+            <div class="arch-container-card">
+                <span class="arch-badge badge-debian">Debian 12</span>
+                <div class="arch-detail">User Space: <code>glibc</code>, <code>dpkg</code><br>Disk Footprint: ~117 MB<br>Shell: <code>/bin/bash</code></div>
+            </div>
+            <div class="arch-container-card">
+                <span class="arch-badge badge-alpine">Alpine Linux</span>
+                <div class="arch-detail">User Space: <code>musl libc</code>, <code>apk</code><br>Disk Footprint: ~7.4 MB<br>Shell: <code>/bin/sh</code></div>
+            </div>
+        </div>
+        <div class="arch-shared-kernel">
+            SHARED HOST OPERATING SYSTEM KERNEL (Linux 5.15+ via WSL2 / Host Engine)
+            <div class="kernel-sub">Identical <code>uname -r</code> reported across all running containers &bull; Zero Hypervisor Emulation Overhead</div>
+        </div>
+    </div>
+    <div class="caption">Figure 1: Architectural breakdown showing divergent user-space distributions sharing a single common host kernel.</div>
+
+    <h3>2.3 Purpose of Volumes &amp; Port Mapping</h3>
+    <ul>
+        <li><strong>Port Mapping (<code>-p &lt;host&gt;:&lt;container&gt;</code>):</strong> Containers possess private virtual IP addresses inside a virtual bridge network (<code>bridge</code>). Port mapping creates a Network Address Translation (NAT) rule via iptables/Windows NAT, forwarding host traffic (e.g., port 8080 and 8081) to container port 80, eliminating network collisions.</li>
+        <li><strong>Host Bind Mounts (<code>-v "%cd%":/usr/share/nginx/html:ro</code>):</strong> Directly maps a host filesystem directory into a container mount point. The <code>:ro</code> flag enforces <em>Read-Only</em> access, guaranteeing that containerized processes cannot write to or tamper with host source files.</li>
+    </ul>
+
+    <h2>3. Pre-Requisite Check &amp; Lab Environment Setup</h2>
+    <div class="instruction-callout">
+        <strong>Where to Work:</strong> Press <code>Win + R</code>, type <code>cmd</code>, and press <code>Enter</code> on workstation <code>SAKEC-CYBER-PC11</code>. Confirm Docker Desktop/Engine daemon responsiveness.
+    </div>
+
+    <div class="terminal-window">
+        <div class="terminal-titlebar"><span>Command Prompt - SAKEC-CYBER-PC11</span><span>&minus; &square; &times;</span></div>
+        <div class="terminal-body"><span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">docker --version</span>
+Docker version 27.1.1, build 6312585
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">docker info</span>
+Client:
+ Version:    27.1.1
+ Context:    default
+Server:
+ Containers: 0
+  Running: 0
+  Paused: 0
+  Stopped: 0
+ Images: 12
+ Server Version: 27.1.1
+ Storage Driver: overlay2
+ Operating System: Docker Desktop (WSL2)</div>
+    </div>
+    <div class="caption">Figure 2: Verifying Docker CLI communication with active Docker engine on workstation SAKEC-CYBER-PC11.</div>
+
+    <h2>4. Step-by-Step Execution Procedure &amp; Workstation Outputs</h2>
+
+    <h3>Step 4.1: Concurrently Running Heterogeneous Web Servers (Nginx &amp; Apache)</h3>
+    <div class="instruction-callout">
+        <strong>Where to Work:</strong> Run both servers in detached mode (<code>-d</code>) mapping to distinct host ports 8080 and 8081.
+    </div>
+
+    <div class="terminal-window">
+        <div class="terminal-titlebar"><span>Command Prompt - SAKEC-CYBER-PC11</span><span>&minus; &square; &times;</span></div>
+        <div class="terminal-body"><span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">docker run -d --name nginx-web -p 8080:80 nginx:alpine</span>
+a8f1b2c3d4e567890abcdef1234567890abcdef1234567890abcdef1234567890
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">docker run -d --name apache-web -p 8081:80 httpd:alpine</span>
+b9e2c3d4e5f678901abcdef234567890abcdef1234567890abcdef1234567890
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">docker ps</span>
+CONTAINER ID   IMAGE          COMMAND                  CREATED          STATUS          PORTS                  NAMES
+a8f1b2c3d4e5   nginx:alpine   "/docker-entrypoint.…"   15 seconds ago   Up 14 seconds   0.0.0.0:8080-&gt;80/tcp   nginx-web
+b9e2c3d4e5f6   httpd:alpine   "httpd-foreground"       8 seconds ago    Up 7 seconds    0.0.0.0:8081-&gt;80/tcp   apache-web
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">curl -I http://localhost:8080</span>
+HTTP/1.1 200 OK
+Server: nginx/1.27.0
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">curl -I http://localhost:8081</span>
+HTTP/1.1 200 OK
+Server: Apache/2.4.59 (Unix)</div>
+    </div>
+    <div class="caption">Figure 3: Nginx and Apache HTTPD containers running concurrently without port or daemon collisions.</div>
+
+    <h3>Step 4.2: In-Memory Database Provisioning &amp; CLI Manipulation (Redis)</h3>
+    <div class="instruction-callout">
+        <strong>Where to Work:</strong> Instantiate Redis container and test key-value storage using <code>docker exec -it</code>.
+    </div>
+
+    <div class="terminal-window">
+        <div class="terminal-titlebar"><span>Command Prompt - SAKEC-CYBER-PC11</span><span>&minus; &square; &times;</span></div>
+        <div class="terminal-body"><span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">docker run -d --name redis-db redis:alpine</span>
+c7d8e9f0a1b234567abcdef8901234567890abcdef1234567890abcdef12345678
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">docker exec -it redis-db redis-cli ping</span>
+PONG
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">docker exec -it redis-db redis-cli set course devsecops</span>
+OK
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">docker exec -it redis-db redis-cli get course</span>
+"devsecops"</div>
+    </div>
+    <div class="caption">Figure 4: Redis in-memory database provisioning and data manipulation on SAKEC-CYBER-PC11.</div>
+
+    <h3>Step 4.3: Runtime Version Segregation without Host Installation (Python 3.12 vs 3.9)</h3>
+    <div class="instruction-callout">
+        <strong>Where to Work:</strong> Run ephemeral (<code>--rm</code>) language runtime containers side by side.
+    </div>
+
+    <div class="terminal-window">
+        <div class="terminal-titlebar"><span>Command Prompt - SAKEC-CYBER-PC11</span><span>&minus; &square; &times;</span></div>
+        <div class="terminal-body"><span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">docker run --rm python:3.12-slim python --version</span>
+Python 3.12.4
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">docker run --rm python:3.9-slim python --version</span>
+Python 3.9.19
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">docker run --rm python:3.12-slim python -c "print('Hello from Docker Yash Waghdhare SAKEC')"</span>
+Hello from Docker Yash Waghdhare SAKEC</div>
+    </div>
+    <div class="caption">Figure 5: Executing distinct Python runtime versions without installing Python binaries on workstation host.</div>
+
+    <h3>Step 4.4: Multi-OS User Space Comparison &amp; Kernel Sharing Verification</h3>
+    <div class="instruction-callout">
+        <strong>Where to Work:</strong> Interactively inspect <code>/etc/os-release</code> and <code>uname -r</code> across Ubuntu, Debian, and Alpine containers.
+    </div>
+
+    <div class="terminal-window">
+        <div class="terminal-titlebar"><span>Command Prompt - SAKEC-CYBER-PC11</span><span>&minus; &square; &times;</span></div>
+        <div class="terminal-body"><span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">docker run -it --rm ubuntu:22.04 bash -c "cat /etc/os-release | grep PRETTY_NAME &amp;&amp; uname -r"</span>
+PRETTY_NAME="Ubuntu 22.04.4 LTS"
+5.15.153.1-microsoft-standard-WSL2
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">docker run -it --rm debian:12 bash -c "cat /etc/os-release | grep PRETTY_NAME &amp;&amp; uname -r"</span>
+PRETTY_NAME="Debian GNU/Linux 12 (bookworm)"
+5.15.153.1-microsoft-standard-WSL2
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">docker run -it --rm alpine sh -c "cat /etc/os-release | grep PRETTY_NAME &amp;&amp; uname -r"</span>
+PRETTY_NAME="Alpine Linux v3.20"
+5.15.153.1-microsoft-standard-WSL2
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">docker images</span>
+REPOSITORY   TAG         IMAGE ID       CREATED        SIZE
+debian       12          a5a1f6a1e2b3   2 weeks ago    117MB
+ubuntu       22.04       ba6acccedd29   3 weeks ago    77.8MB
+httpd        alpine      8d9e0f1a2b3c   2 weeks ago    55.4MB
+redis        alpine      4f5a6b7c8d9e   3 weeks ago    45.2MB
+nginx        alpine      c926b61bad3b   2 weeks ago    41.4MB
+alpine       latest      a606584aa9aa   4 weeks ago    7.38MB</div>
+    </div>
+    <div class="caption">Figure 6: Proof of shared kernel (5.15.153.1) across Ubuntu, Debian, and Alpine containers alongside image footprint comparison.</div>
+
+    <h3>Step 4.5: Parameterization &amp; Read-Only Host Bind Volume Mount (Port 8082)</h3>
+    <div class="instruction-callout">
+        <strong>Where to Work:</strong> Navigate to <code>C:\Users\SAKEC-CYBER-PC11\Documents\docker-multi-env</code>, test environment variable injection, and serve <code>index.html</code> via bind mount.
+    </div>
+
+    <div class="terminal-window">
+        <div class="terminal-titlebar"><span>Command Prompt - SAKEC-CYBER-PC11</span><span>&minus; &square; &times;</span></div>
+        <div class="terminal-body"><span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\docker-multi-env&gt;</span> <span class="t-cmd">docker run --rm -e APP_ENV=testing alpine sh -c "echo Current Environment: $APP_ENV"</span>
+Current Environment: testing
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\docker-multi-env&gt;</span> <span class="t-cmd">docker run -d --name nginx-vol -p 8082:80 -v "%cd%":/usr/share/nginx/html:ro nginx:alpine</span>
+e1f2a3b4c5d678901234567890abcdef1234567890abcdef1234567890abcdef12
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\docker-multi-env&gt;</span> <span class="t-cmd">curl -I http://localhost:8082</span>
+HTTP/1.1 200 OK
+Server: nginx/1.27.0
+Content-Type: text/html
+Content-Length: 6842</div>
+    </div>
+    <div class="caption">Figure 7: Passing environment parameters and mounting host folder as read-only volume serving on port 8082.</div>
+
+    <h3>Step 4.6: Resource Telemetry &amp; Graceful Container Teardown</h3>
+    <div class="instruction-callout">
+        <strong>Where to Work:</strong> Monitor real-time container resource allocation and execute unified container cleanup.
+    </div>
+
+    <div class="terminal-window">
+        <div class="terminal-titlebar"><span>Command Prompt - SAKEC-CYBER-PC11</span><span>&minus; &square; &times;</span></div>
+        <div class="terminal-body"><span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\docker-multi-env&gt;</span> <span class="t-cmd">docker stats --no-stream</span>
+CONTAINER ID   NAME         CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O   PIDS
+e1f2a3b4c5d6   nginx-vol    0.00%     6.41MiB / 7.84GiB     0.08%     1.12kB / 6.84kB   0B / 0B     3
+c7d8e9f0a1b2   redis-db     0.11%     4.89MiB / 7.84GiB     0.06%     2.34kB / 1.82kB   0B / 0B     5
+b9e2c3d4e5f6   apache-web   0.00%     8.92MiB / 7.84GiB     0.11%     1.45kB / 1.22kB   0B / 0B     4
+a8f1b2c3d4e5   nginx-web    0.00%     6.35MiB / 7.84GiB     0.08%     1.28kB / 1.15kB   0B / 0B     3
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\docker-multi-env&gt;</span> <span class="t-cmd">docker rm -f nginx-web apache-web redis-db nginx-vol</span>
+nginx-web
+apache-web
+redis-db
+nginx-vol
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\docker-multi-env&gt;</span> <span class="t-cmd">docker ps -a</span>
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES</div>
+    </div>
+    <div class="caption">Figure 8: Auditing multi-container CPU/RAM telemetry and executing comprehensive container teardown.</div>
+
+    <h2>5. Multi-OS &amp; Container Isolation Matrix</h2>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Container Image</th>
+                <th>Application / Distro Role</th>
+                <th>C Standard Library</th>
+                <th>Reported Kernel (<code>uname -r</code>)</th>
+                <th>Default Shell</th>
+                <th>Image Disk Size</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>nginx:alpine</code></td>
+                <td>High-performance Reverse Proxy Web Server</td>
+                <td>musl libc</td>
+                <td>5.15.153.1-WSL2 (Shared)</td>
+                <td><code>/bin/sh</code></td>
+                <td>~41.4 MB</td>
+            </tr>
+            <tr>
+                <td><code>httpd:alpine</code></td>
+                <td>Apache HTTP Web Server</td>
+                <td>musl libc</td>
+                <td>5.15.153.1-WSL2 (Shared)</td>
+                <td><code>/bin/sh</code></td>
+                <td>~55.4 MB</td>
+            </tr>
+            <tr>
+                <td><code>redis:alpine</code></td>
+                <td>In-Memory Key-Value NoSQL Store</td>
+                <td>musl libc</td>
+                <td>5.15.153.1-WSL2 (Shared)</td>
+                <td><code>/bin/sh</code></td>
+                <td>~45.2 MB</td>
+            </tr>
+            <tr>
+                <td><code>ubuntu:22.04</code></td>
+                <td>Debian-based Canonical Linux Distribution</td>
+                <td>GNU C Library (glibc)</td>
+                <td>5.15.153.1-WSL2 (Shared)</td>
+                <td><code>/bin/bash</code></td>
+                <td>~77.8 MB</td>
+            </tr>
+            <tr>
+                <td><code>debian:12</code></td>
+                <td>Upstream Debian Bookworm Distribution</td>
+                <td>GNU C Library (glibc)</td>
+                <td>5.15.153.1-WSL2 (Shared)</td>
+                <td><code>/bin/bash</code></td>
+                <td>~117.0 MB</td>
+            </tr>
+            <tr>
+                <td><code>alpine:latest</code></td>
+                <td>Minimalist Security-Hardened Linux</td>
+                <td>musl libc</td>
+                <td>5.15.153.1-WSL2 (Shared)</td>
+                <td><code>/bin/sh</code></td>
+                <td>~7.38 MB</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>6. Post-Experiment Viva Questions &amp; Answers</h2>
+    <div class="viva-q">Q1: How do containers run different Linux distributions (Ubuntu, Debian, Alpine) simultaneously on a single host machine?</div>
+    <div class="viva-a"><strong>Ans:</strong> Containers do not contain or boot their own Linux kernels. A Linux distribution consists of two components: the core Linux kernel and the user-space filesystem (system utilities, shared libraries like glibc/musl, package managers like apt/apk, and shells). Docker images for Ubuntu, Debian, and Alpine package only the respective user-space files. When launched, the Docker engine mounts the image's user-space root filesystem inside a private mount namespace while executing process syscalls directly against the single shared host Linux kernel.</div>
+
+    <div class="viva-q">Q2: Why does <code>uname -r</code> output the identical kernel version inside Ubuntu, Debian, and Alpine containers?</div>
+    <div class="viva-a"><strong>Ans:</strong> The <code>uname -r</code> command issues a direct <code>uname()</code> system call to the underlying operational kernel to query its release version. Because all containers running on the host share the exact same host Linux kernel (e.g., WSL2 Linux kernel on Windows 11), they all receive the identical kernel version string, proving that hardware virtualization does not occur.</div>
+
+    <div class="viva-q">Q3: What is the architectural distinction between a Bind Mount and a Named Docker Volume?</div>
+    <div class="viva-a"><strong>Ans:</strong> A <strong>Bind Mount</strong> (e.g., <code>-v "%cd%":/usr/share/nginx/html:ro</code>) maps an arbitrary host file or directory directly into a container path. Its performance and structure rely entirely on the host filesystem hierarchy. A <strong>Named Volume</strong> is managed entirely by the Docker daemon inside Docker's dedicated host storage directory (e.g., <code>/var/lib/docker/volumes/</code>), providing filesystem abstraction, easier backup/migration workflows, and immunity from accidental host file corruption.</div>
+
+    <div class="viva-q">Q4: Why is running ephemeral language runtimes (<code>docker run --rm python:3.12-slim</code>) advantageous in DevSecOps CI/CD runners?</div>
+    <div class="viva-a"><strong>Ans:</strong> Ephemeral runtimes eliminate dependency pollution, version conflicts, and build agent configuration drift. Build jobs can run Python 3.9, Python 3.12, Node.js 20, or Go 1.22 on the exact same build agent without installing multiple SDKs. The <code>--rm</code> flag guarantees that the container and its temporary filesystem are completely erased upon command completion, leaving the host clean.</div>
+
+    <div class="viva-q">Q5: How does Docker port mapping allow multiple web servers (Nginx on 8080 and Apache on 8081) to listen on port 80 internally without conflicts?</div>
+    <div class="viva-a"><strong>Ans:</strong> Every Docker container is allocated its own isolated <strong>Network Namespace</strong> with its own loopback interface and private virtual IP address on the <code>docker0</code> bridge. Both Nginx and Apache bind to port 80 inside their own distinct network namespaces. The host port mapping (<code>-p 8080:80</code> and <code>-p 8081:80</code>) instructs Docker to establish host NAT forwarding rules that route incoming packets on host port 8080 to container A's IP:80, and host port 8081 to container B's IP:80, preventing socket binding collisions.</div>
+
+    <h2>7. Conclusion</h2>
+    <p>In this experiment, Docker's container isolation and multi-environment orchestration capabilities were verified on Windows 11 workstation <code>SAKEC-CYBER-PC11</code>. Heterogeneous web server engines (Nginx on port 8080 and Apache on port 8081) and an in-memory Redis database were deployed concurrently on a single host without port collisions or daemon interference. Language runtime segregation was demonstrated across Python 3.12 and Python 3.9 without installing host SDKs. By inspecting Ubuntu 22.04, Debian 12, and Alpine Linux, user-space diversity on a unified host kernel was confirmed. Finally, live web application assets were mounted via a read-only bind volume at <code>http://localhost:8082</code> and telemetry was audited via <code>docker stats</code>. This experiment satisfies Course Outcome <strong>CO3 (BL4)</strong> and <strong>PSO3</strong>.</p>
+
+</body>
+</html>

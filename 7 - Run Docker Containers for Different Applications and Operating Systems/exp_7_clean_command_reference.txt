@@ -1,0 +1,192 @@
+================================================================================
+  SHAH & ANCHOR KUTCHHI ENGINEERING COLLEGE (SAKEC), CHEMBUR, MUMBAI
+  DEPARTMENT OF CYBER SECURITY | ACADEMIC YEAR: 2026-2027
+  T.Y. B.TECH (SEMESTER V, BATCH 2024-2028) - DEVSECOPS LAB (CSLOR2VS301)
+  
+  STUDENT NAME  : Yash Waghdhare
+  WORKSTATION   : SAKEC-CYBER-PC11
+  BASE FOLDER   : C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp7
+  EXPERIMENT 07 : RUNNING MULTI-APPLICATION & MULTI-OS CONTAINERS WITH DOCKER
+================================================================================
+
+--------------------------------------------------------------------------------
+HOW AND WHERE TO WORK (EASY REFERENCE)
+--------------------------------------------------------------------------------
+1. LOCAL MACHINE PRE-REQUISITES:
+   - Docker Desktop running with Linux Container mode enabled on Windows 11.
+   - Windows Command Prompt (cmd.exe) on workstation SAKEC-CYBER-PC11.
+   - Web browser open to test localhost ports:
+       * http://localhost:8080 (NGINX Web Server)
+       * http://localhost:8081 (Apache HTTP Server)
+       * http://localhost:8082 (Volume-Mounted Portfolio Server)
+
+2. WINDOWS COMMAND PROMPT SYNTAX NOTE:
+   - In Linux/macOS, current working directory volume mounting uses "$(pwd)".
+   - In Windows Command Prompt (cmd.exe), the equivalent is: "%cd%"
+   - Both commands are provided with full Windows 11 path calibration.
+
+3. WORKFLOW OVERVIEW IN THIS LAB:
+   - Step 00: Verify Docker CLI, Daemon, and resource limits.
+   - Step 01: Run concurrent Web Servers (NGINX on 8080 & Apache on 8081).
+   - Step 02: Deploy Redis database container and execute in-memory CRUD operations.
+   - Step 03: Run multiple isolated language runtimes (Python 3.12 vs 3.9).
+   - Step 04: Interactive Multi-OS Containerization (Ubuntu vs. Debian vs. Alpine).
+   - Step 05: Pass environment variables and mount live host files using Volumes.
+   - Step 06: Monitor live container telemetry (docker stats, logs) and clean up.
+
+================================================================================
+STEP 00: DOCKER DAEMON & SYSTEM VERIFICATION
+================================================================================
+[WHERE TO WORK]: Open Windows Command Prompt (cmd.exe).
+
+[COMMANDS TO PASTE]:
+docker --version
+docker info --format "Server: {{.ServerVersion}} | OS: {{.OperatingSystem}}"
+docker ps
+
+[EXPECTED OUTPUT]:
+Docker version 27.x.x...
+Server: 27.x.x | OS: Docker Desktop
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+(Clean baseline verified)
+
+================================================================================
+STEP 01: RUN CONCURRENT WEB SERVERS (NGINX ON 8080 & APACHE ON 8081)
+================================================================================
+[WHERE TO WORK]: Inside Windows Command Prompt.
+
+[WHAT THIS DOES]: Runs two completely different web servers simultaneously on the
+same Windows host without port collisions or library conflicts.
+
+[COMMANDS TO PASTE]:
+docker run -d --name nginx-web -p 8080:80 nginx:alpine
+docker run -d --name apache-web -p 8081:80 httpd:alpine
+docker ps --format "table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}"
+
+[VERIFY VIA CLI AND BROWSER]:
+curl -I http://localhost:8080
+curl -I http://localhost:8081
+
+Browser Verification:
+- Open http://localhost:8080 -> Displays "Welcome to nginx!"
+- Open http://localhost:8081 -> Displays "It works!" (Apache)
+
+================================================================================
+STEP 02: RUN REDIS IN-MEMORY DATABASE & INTERACTIVE CLI VALIDATION
+================================================================================
+[WHERE TO WORK]: Inside Windows Command Prompt.
+
+[WHAT THIS DOES]: Deploys a high-speed Redis key-value database container and
+executes remote CLI commands directly inside the container namespace.
+
+[COMMANDS TO PASTE]:
+docker run -d --name redis-db redis:alpine
+docker exec -it redis-db redis-cli ping
+docker exec -it redis-db redis-cli set student "Yash Waghdhare"
+docker exec -it redis-db redis-cli set course "CSLOR2VS301 DevSecOps"
+docker exec -it redis-db redis-cli get student
+docker exec -it redis-db redis-cli get course
+
+[EXPECTED OUTPUT]:
+PONG
+OK
+OK
+"Yash Waghdhare"
+"CSLOR2VS301 DevSecOps"
+
+================================================================================
+STEP 03: MULTI-LANGUAGE RUNTIME ISOLATION (PYTHON 3.12 VS PYTHON 3.9)
+================================================================================
+[WHERE TO WORK]: Inside Windows Command Prompt.
+
+[WHAT THIS DOES]: Runs Python programs in two different Python versions instantly
+without installing any Python versions, compilers, or runtimes on Windows 11.
+
+[COMMANDS TO PASTE]:
+docker run --rm python:3.12-slim python --version
+docker run --rm python:3.9-slim python --version
+docker run --rm python:3.12-slim python -c "import sys; print('Executed securely in Python:', sys.version)"
+
+[EXPECTED OUTPUT]:
+Python 3.12.x
+Python 3.9.x
+Executed securely in Python: 3.12.x ... on linux
+
+================================================================================
+STEP 04: INTERACTIVE MULTI-OS CONTAINER EXPLORATION & KERNEL PROVING
+================================================================================
+[WHERE TO WORK]: Inside Windows Command Prompt.
+
+[WHAT THIS DOES]: Boots 3 different Linux operating systems (Ubuntu, Debian, Alpine)
+in seconds, proving they have their own userland but share the exact same host kernel.
+
+[SUB-STEP 4.1: UBUNTU 22.04 LTS]:
+docker run --rm ubuntu:22.04 sh -c "cat /etc/os-release | grep PRETTY_NAME && uname -r"
+
+[SUB-STEP 4.2: DEBIAN 12 (BOOKWORM)]:
+docker run --rm debian:12 sh -c "cat /etc/os-release | grep PRETTY_NAME && uname -r"
+
+[SUB-STEP 4.3: ALPINE LINUX (MUSL/BUSYBOX)]:
+docker run --rm alpine sh -c "cat /etc/os-release | grep PRETTY_NAME && uname -r"
+
+[SUB-STEP 4.4: IMAGE FOOTPRINT COMPARISON]:
+docker images --format "table {{.Repository}}\t{{.Tag}}\t{{.Size}}"
+
+[CRITICAL OBSERVATION]:
+Notice that Ubuntu, Debian, and Alpine all return the exact same kernel release
+(e.g., 5.15.x or 6.x from the WSL2 VM), but have vastly different footprints
+(Alpine is only ~7MB, whereas Ubuntu is ~78MB)!
+
+================================================================================
+STEP 05: INJECT ENVIRONMENT VARIABLES & BIND-MOUNT PORTFOLIO VOLUME
+================================================================================
+[WHERE TO WORK]: Inside Windows Command Prompt.
+
+[SUB-STEP 5.1: ENVIRONMENT VARIABLE INJECTION]:
+docker run --rm -e APP_ENV=production -e MAINTAINER="Yash Waghdhare" alpine sh -c "echo Environment: $APP_ENV | Maintainer: $MAINTAINER"
+
+[SUB-STEP 5.2: BIND-MOUNT HOST PORTFOLIO DIRECTORY]:
+cd C:\Users\SAKEC-CYBER-PC11\Documents
+mkdir DevSecOps_Lab_Exp7
+cd DevSecOps_Lab_Exp7
+mkdir live-portfolio
+cd live-portfolio
+
+(Create clean landing page inside live-portfolio):
+(
+echo ^<!DOCTYPE html^>^<html lang="en"^>^<head^>^<meta charset="UTF-8"^>^<title^>Live Volume Portfolio^</title^>^<style^>body{font-family:sans-serif;background:#0f172a;color:#f8fafc;padding:30px;text-align:center;}h1{color:#38bdf8;}^</style^>^</head^>^<body^>^<h1^>Live Docker Volume Mount Verified!^</h1^>^<p^>Student: Yash Waghdhare ^| PC: SAKEC-CYBER-PC11^</p^>^<p^>Any changes to host files reflect immediately in container without rebuild!^</p^>^</body^>^</html^>
+) > index.html
+
+(Run NGINX container bind-mounting the current folder as read-only):
+docker run -d --name nginx-vol -p 8082:80 -v "%cd%":/usr/share/nginx/html:ro nginx:alpine
+docker ps --filter "name=nginx-vol"
+
+[VERIFY IN BROWSER]:
+Open http://localhost:8082 -> The website mounted live from your host folder loads!
+
+================================================================================
+STEP 06: CONTAINER TELEMETRY AUDIT & LAB WORKSPACE CLEANUP
+================================================================================
+[WHERE TO WORK]: Inside Windows Command Prompt.
+
+[COMMANDS TO PASTE]:
+docker ps --format "table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}"
+docker stats --no-stream
+docker logs nginx-web --tail 5
+docker logs apache-web --tail 5
+
+[CLEANUP ALL CONTAINERS AT ONCE]:
+docker rm -f nginx-web apache-web redis-db nginx-vol
+docker ps -a
+
+[WHAT YOU SHOULD SEE]:
+nginx-web
+apache-web
+redis-db
+nginx-vol
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+(Clean terminal verified)
+
+================================================================================
+                   EXPERIMENT 07 EXECUTION SUCCESSFULLY COMPLETED
+================================================================================
