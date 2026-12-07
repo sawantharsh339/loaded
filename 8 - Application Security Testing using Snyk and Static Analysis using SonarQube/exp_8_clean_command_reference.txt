@@ -1,0 +1,253 @@
+================================================================================
+  SHAH & ANCHOR KUTCHHI ENGINEERING COLLEGE (SAKEC), CHEMBUR, MUMBAI
+  DEPARTMENT OF CYBER SECURITY | ACADEMIC YEAR: 2026-2027
+  T.Y. B.TECH (SEMESTER V, BATCH 2024-2028) - DEVSECOPS LAB (CSLOR2VS301)
+  
+  STUDENT NAME  : Yash Waghdhare
+  WORKSTATION   : SAKEC-CYBER-PC11
+  BASE FOLDER   : C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp8
+  EXPERIMENT 08 : APPLICATION & CODE SECURITY TESTING USING TRIVY & SONARQUBE
+================================================================================
+
+--------------------------------------------------------------------------------
+HOW AND WHERE TO WORK (EASY REFERENCE)
+--------------------------------------------------------------------------------
+1. LOCAL MACHINE PRE-REQUISITES:
+   - JDK 17+ configured in PATH (Check: java -version).
+   - Apache Maven configured in PATH (Check: mvn -version).
+   - Docker Desktop running with Linux Container mode enabled (Check: docker info).
+   - Trivy CLI installed or runnable via aquasec/trivy.
+
+2. PORTS & SERVICES:
+   - SonarQube Community Server: http://localhost:9000
+   - Default credentials: username "admin", password "admin"
+
+3. WORKFLOW OVERVIEW IN THIS LAB:
+   - Step 00: Verify Java, Maven, Docker, and Trivy tools.
+   - Step 01: Setup portfolio-app Maven project and inject vulnerable log4j-core 2.14.1.
+   - Step 02: Run Trivy Software Composition Analysis (SCA) to detect CVE-2021-44228 (Log4Shell).
+   - Step 03: Run Trivy Config scanner on Dockerfile to identify misconfigurations.
+   - Step 04: Remediate pom.xml dependency to secure version and re-scan.
+   - Step 05: Spin up SonarQube Docker container on port 9000 and obtain auth token.
+   - Step 06: Execute Maven Sonar scanner to identify SAST vulnerabilities in DbConfig.java.
+   - Step 07: Remediate hardcoded credentials & empty catch blocks; re-scan for Clean Quality Gate.
+
+================================================================================
+STEP 00: PRE-REQUISITE TOOLCHAIN CHECK
+================================================================================
+[WHERE TO WORK]: Open Windows Command Prompt (cmd.exe).
+
+[COMMANDS TO PASTE]:
+java -version
+mvn -version
+docker --version
+trivy --version
+
+[EXPECTED OUTPUT]:
+openjdk version "17.0.x" ...
+Apache Maven 3.9.x ...
+Docker version 27.x.x ...
+Version: 0.54.x (or latest)
+
+================================================================================
+STEP 01: SETUP PROJECT WORKSPACE & INJECT VULNERABLE DEPENDENCY
+================================================================================
+[WHERE TO WORK]: Inside Windows Command Prompt.
+
+[COMMANDS TO PASTE]:
+cd C:\Users\SAKEC-CYBER-PC11\Documents
+mkdir DevSecOps_Lab_Exp8
+cd DevSecOps_Lab_Exp8
+mkdir portfolio-app
+cd portfolio-app
+mkdir src\main\java\com\portfolio
+
+(Copy Dockerfile from Experiment 6 into portfolio-app):
+(
+echo FROM nginx:alpine
+echo WORKDIR /usr/share/nginx/html
+echo COPY index.html about.html ./
+echo EXPOSE 80
+echo CMD ["nginx", "-g", "daemon off;"]
+) > Dockerfile
+
+(Create pom.xml with intentionally vulnerable Log4j 2.14.1):
+(
+echo ^<?xml version="1.0" encoding="UTF-8"?^>
+echo ^<project xmlns="http://maven.apache.org/POM/4.0.0"
+echo          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+echo          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd"^>
+echo     ^<modelVersion^>4.0.0^</modelVersion^>
+echo     ^<groupId^>com.portfolio^</groupId^>
+echo     ^<artifactId^>portfolio-app^</artifactId^>
+echo     ^<version^>1.0-SNAPSHOT^</version^>
+echo     ^<properties^>
+echo         ^<maven.compiler.source^>17^</maven.compiler.source^>
+echo         ^<maven.compiler.target^>17^</maven.compiler.target^>
+echo         ^<project.build.sourceEncoding^>UTF-8^</project.build.sourceEncoding^>
+echo     ^</properties^>
+echo     ^<dependencies^>
+echo         ^<dependency^>
+echo             ^<groupId^>org.apache.logging.log4j^</groupId^>
+echo             ^<artifactId^>log4j-core^</artifactId^>
+echo             ^<version^>2.14.1^</version^>
+echo         ^</dependency^>
+echo     ^</dependencies^>
+echo ^</project^>
+) > pom.xml
+
+(Create DbConfig.java with hardcoded password & empty catch block):
+(
+echo package com.portfolio;
+echo public class DbConfig {
+echo     private String password = "admin123";
+echo     public String getUrl() {
+echo         return "jdbc:mysql://localhost:3306/portfolio";
+echo     }
+echo     public int parsePort(String value) {
+echo         try {
+echo             return Integer.parseInt(value);
+echo         } catch (Exception e) {
+echo         }
+echo         return 0;
+echo     }
+echo }
+) > src\main\java\com\portfolio\DbConfig.java
+
+================================================================================
+STEP 02: TRIVY SOFTWARE COMPOSITION ANALYSIS (SCA) - LOG4SHELL DETECTION
+================================================================================
+[WHERE TO WORK]: Inside portfolio-app folder.
+
+[COMMANDS TO PASTE]:
+trivy fs --scanners vuln .
+
+[FILTER FOR HIGH & CRITICAL FINDINGS]:
+trivy fs --severity HIGH,CRITICAL .
+
+[GENERATE AUDIT COMPLIANCE JSON REPORT]:
+trivy fs --format json --output trivy-report.json .
+
+[WHAT YOU SHOULD SEE]:
+log4j-core:2.14.1 -> CVE-2021-44228 | CRITICAL (10.0) | Remote Code Execution (Log4Shell)
+Fixed Version: 2.17.1
+
+================================================================================
+STEP 03: TRIVY CONFIG SCAN (DOCKERFILE MISCONFIGURATION CHECK)
+================================================================================
+[WHERE TO WORK]: Inside portfolio-app folder.
+
+[COMMANDS TO PASTE]:
+trivy config .
+
+[WHAT YOU SHOULD SEE]:
+AVD-DS-0002 / Low / Last USER is 'root' (Missing non-root USER instruction)
+AVD-DS-0001 / Low / Specify HEALTHCHECK in Dockerfile
+
+================================================================================
+STEP 04: REMEDIATE DEPENDENCY IN POM.XML & RE-SCAN
+================================================================================
+[WHERE TO WORK]: Inside portfolio-app folder.
+
+[REPLACE LOG4J VERSION IN POM.XML WITH SECURE 2.17.1]:
+(
+echo ^<?xml version="1.0" encoding="UTF-8"?^>
+echo ^<project xmlns="http://maven.apache.org/POM/4.0.0"
+echo          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+echo          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd"^>
+echo     ^<modelVersion^>4.0.0^</modelVersion^>
+echo     ^<groupId^>com.portfolio^</groupId^>
+echo     ^<artifactId^>portfolio-app^</artifactId^>
+echo     ^<version^>1.0-SNAPSHOT^</version^>
+echo     ^<properties^>
+echo         ^<maven.compiler.source^>17^</maven.compiler.source^>
+echo         ^<maven.compiler.target^>17^</maven.compiler.target^>
+echo         ^<project.build.sourceEncoding^>UTF-8^</project.build.sourceEncoding^>
+echo     ^</properties^>
+echo     ^<dependencies^>
+echo         ^<dependency^>
+echo             ^<groupId^>org.apache.logging.log4j^</groupId^>
+echo             ^<artifactId^>log4j-core^</artifactId^>
+echo             ^<version^>2.17.1^</version^>
+echo         ^</dependency^>
+echo     ^</dependencies^>
+echo ^</project^>
+) > pom.xml
+
+[VERIFY SCA REMEDIATION]:
+trivy fs --scanners vuln --severity HIGH,CRITICAL .
+(Output shows: Total: 0 vulnerabilities found - Log4Shell remediated!)
+
+================================================================================
+STEP 05: LAUNCH SONARQUBE DOCKER CONTAINER
+================================================================================
+[WHERE TO WORK]: Open Windows Command Prompt.
+
+[COMMANDS TO PASTE]:
+docker run -d --name sonarqube -p 9000:9000 sonarqube:community
+docker logs -f sonarqube
+
+[WAIT FOR SUCCESS LOG]:
+Wait until the log displays: "SonarQube is operational"
+Press Ctrl + C to exit log stream.
+
+[LOGIN & TOKEN GENERATION]:
+1. Open browser: http://localhost:9000
+2. Login with username: admin | password: admin
+3. Set new password: Password@123 (or any custom password).
+4. Click "Create Project" -> "Manually".
+5. Project key: portfolio-app | Display name: portfolio-app
+6. Set Up -> Choose "Locally".
+7. Generate token -> Name: "Exp8-Token" -> Copy token string (squ_xxxxxxxx).
+
+================================================================================
+STEP 06: RUN STATIC CODE ANALYSIS (SAST) VIA MAVEN
+================================================================================
+[WHERE TO WORK]: Inside C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp8\portfolio-app
+
+[COMMAND TO PASTE] (Replace YOUR_SONAR_TOKEN with copied token):
+mvn clean compile sonar:sonar -Dsonar.projectKey=portfolio-app -Dsonar.host.url=http://localhost:9000 -Dsonar.token=YOUR_SONAR_TOKEN
+
+[INSPECT DASHBOARD AT HTTP://LOCALHOST:9000]:
+- Quality Gate: FAILED (Red)
+- Vulnerability: 1 (Hardcoded credentials: admin123)
+- Code Smell: 1 (Empty catch block ignoring exceptions)
+- Security Hotspots: 1
+
+================================================================================
+STEP 07: REMEDIATE JAVA SOURCE CODE & RE-ANALYZE
+================================================================================
+[WHERE TO WORK]: Inside portfolio-app folder.
+
+[COMMAND TO OVERWRITE DbConfig.java WITH SECURE CODE]:
+(
+echo package com.portfolio;
+echo public class DbConfig {
+echo     private String password = System.getenv("DB_PASSWORD"^);
+echo     public String getUrl(^) {
+echo         return "jdbc:mysql://localhost:3306/portfolio";
+echo     }
+echo     public int parsePort(String value^) {
+echo         try {
+echo             return Integer.parseInt(value^);
+echo         } catch (NumberFormatException e^) {
+echo             return 0;
+echo         }
+echo     }
+echo }
+) > src\main\java\com\portfolio\DbConfig.java
+
+[RE-RUN SONARQUBE ANALYSIS]:
+mvn clean compile sonar:sonar -Dsonar.projectKey=portfolio-app -Dsonar.host.url=http://localhost:9000 -Dsonar.token=YOUR_SONAR_TOKEN
+
+[VERIFY CLEAN QUALITY GATE]:
+Refresh http://localhost:9000/dashboard?id=portfolio-app
+- Quality Gate: PASSED (Green)
+- 0 Vulnerabilities, 0 Bugs, 0 Code Smells.
+
+[CLEANUP SONARQUBE CONTAINER WHEN DONE]:
+docker rm -f sonarqube
+
+================================================================================
+                   EXPERIMENT 08 EXECUTION SUCCESSFULLY COMPLETED
+================================================================================
