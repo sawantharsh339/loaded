@@ -288,7 +288,7 @@
         </tr>
         <tr>
             <td class="meta-label">Working Path:</td>
-            <td class="meta-val" colspan="3">C:\Users\SAKEC-CYBER-PC11\Documents\docker-portfolio</td>
+            <td class="meta-val" colspan="3">C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp6\custom-portfolio-docker</td>
         </tr>
     </table>
 
@@ -441,12 +441,12 @@ test-nginx</div>
 
     <h3>Step 4.3: Custom Dockerfile Authoring &amp; Layered Image Assembly</h3>
     <div class="instruction-callout">
-        <strong>Where to Work:</strong> In <code>C:\Users\SAKEC-CYBER-PC11\Documents\docker-portfolio</code>, assemble portfolio files, write <code>Dockerfile</code> and <code>.dockerignore</code>, and execute <code>docker build</code>.
+        <strong>Where to Work:</strong> In <code>C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp6\custom-portfolio-docker</code>, assemble portfolio files, write <code>Dockerfile</code> and <code>.dockerignore</code>, and execute <code>docker build</code>.
     </div>
 
     <div class="terminal-window">
         <div class="terminal-titlebar"><span>Command Prompt - SAKEC-CYBER-PC11</span><span>&minus; &square; &times;</span></div>
-        <div class="terminal-body"><span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\docker-portfolio&gt;</span> <span class="t-cmd">docker build -t portfolio-site:1.0 .</span>
+        <div class="terminal-body"><span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp6\custom-portfolio-docker&gt;</span> <span class="t-cmd">docker build -t portfolio-site:1.0 .</span>
 [+] Building 1.8s (9/9) FINISHED                                                              docker:default
  =&gt; [internal] load build definition from Dockerfile                                                    0.0s
  =&gt; =&gt; transferring dockerfile: 215B                                                                    0.0s
@@ -464,7 +464,7 @@ test-nginx</div>
  =&gt; =&gt; writing image sha256:7c9e1b2f489a23c0d8f5e1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2             0.0s
  =&gt; =&gt; naming to docker.io/library/portfolio-site:1.0                                                   0.0s
 
-<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\docker-portfolio&gt;</span> <span class="t-cmd">docker history portfolio-site:1.0</span>
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp6\custom-portfolio-docker&gt;</span> <span class="t-cmd">docker history portfolio-site:1.0</span>
 IMAGE          CREATED         CREATED BY                                      SIZE      COMMENT
 7c9e1b2f489a   2 minutes ago   CMD ["nginx" "-g" "daemon off;"]                0B        buildkit.dockerfile.v0
 &lt;missing&gt;      2 minutes ago   EXPOSE map[80/tcp:{}]                           0B        buildkit.dockerfile.v0
@@ -482,20 +482,20 @@ IMAGE          CREATED         CREATED BY                                      S
 
     <div class="terminal-window">
         <div class="terminal-titlebar"><span>Command Prompt - SAKEC-CYBER-PC11</span><span>&minus; &square; &times;</span></div>
-        <div class="terminal-body"><span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\docker-portfolio&gt;</span> <span class="t-cmd">docker run -d --name portfolio -p 8081:80 portfolio-site:1.0</span>
+        <div class="terminal-body"><span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp6\custom-portfolio-docker&gt;</span> <span class="t-cmd">docker run -d --name portfolio -p 8081:80 portfolio-site:1.0</span>
 9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f1e0d9c8b7a6f5e4d3c2b1a0f9e8d
 
-<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\docker-portfolio&gt;</span> <span class="t-cmd">curl -I http://localhost:8081</span>
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp6\custom-portfolio-docker&gt;</span> <span class="t-cmd">curl -I http://localhost:8081</span>
 HTTP/1.1 200 OK
 Server: nginx/1.27.0
 Content-Type: text/html
 Content-Length: 4892
 
-<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\docker-portfolio&gt;</span> <span class="t-cmd">docker stop portfolio &amp;&amp; docker rm portfolio</span>
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp6\custom-portfolio-docker&gt;</span> <span class="t-cmd">docker stop portfolio &amp;&amp; docker rm portfolio</span>
 portfolio
 portfolio
 
-<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\docker-portfolio&gt;</span> <span class="t-cmd">docker rmi portfolio-site:1.0</span>
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp6\custom-portfolio-docker&gt;</span> <span class="t-cmd">docker rmi portfolio-site:1.0</span>
 Untagged: portfolio-site:1.0
 Deleted: sha256:7c9e1b2f489a23c0d8f5e1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2</div>
     </div>

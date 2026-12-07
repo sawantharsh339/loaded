@@ -126,8 +126,8 @@ cd DevSecOps_Lab_Exp6
 mkdir custom-portfolio-docker
 cd custom-portfolio-docker
 
-(Copy portfolio assets from Experiment 1):
-xcopy /E /I /H C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website .
+(Copy portfolio assets from Experiment 2):
+xcopy /E /I /H C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp2\portfolio-website .
 
 (Create clean .dockerignore):
 (

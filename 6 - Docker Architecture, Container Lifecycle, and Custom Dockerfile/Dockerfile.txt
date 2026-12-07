@@ -17,7 +17,7 @@ LABEL maintainer="yash.waghdhare@sakec.ac.in" \
 WORKDIR /usr/share/nginx/html
 
 # 4. Copy static portfolio web pages into the image layer
-COPY index.html about.html ./
+COPY index.html about.html contact.html ./
 
 # 5. Copy styling directory into the image layer
 COPY css/ ./css/
