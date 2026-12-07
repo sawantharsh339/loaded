@@ -1,0 +1,15 @@
+.git/
+.gitignore
+.terraform/
+*.tfstate
+*.tfstate.*
+__pycache__/
+.pytest_cache/
+results.xml
+DevSecOps*
+*.pdf
+*.txt
+*.tf
+*.yml
+*.ini
+*.py
