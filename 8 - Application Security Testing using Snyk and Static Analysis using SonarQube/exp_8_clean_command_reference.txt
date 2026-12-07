@@ -16,7 +16,7 @@ HOW AND WHERE TO WORK (EASY REFERENCE)
    - JDK 17+ configured in PATH (Check: java -version).
    - Apache Maven configured in PATH (Check: mvn -version).
    - Docker Desktop running with Linux Container mode enabled (Check: docker info).
-   - Trivy CLI installed or runnable via aquasec/trivy.
+   - Trivy CLI installed (or Snyk CLI for commercial SCA) and runnable in PATH.
 
 2. PORTS & SERVICES:
    - SonarQube Community Server: http://localhost:9000
@@ -62,7 +62,9 @@ mkdir portfolio-app
 cd portfolio-app
 mkdir src\main\java\com\portfolio
 
-(Copy Dockerfile from Experiment 6 into portfolio-app):
+(Create minimal index.html, about.html, and Dockerfile from Experiment 6 into portfolio-app):
+echo ^<h1^>Portfolio App^</h1^> > index.html
+echo ^<h1^>About Yash Waghdhare^</h1^> > about.html
 (
 echo FROM nginx:alpine
 echo WORKDIR /usr/share/nginx/html
@@ -101,13 +103,13 @@ echo ^</project^>
 echo package com.portfolio;
 echo public class DbConfig {
 echo     private String password = "admin123";
-echo     public String getUrl() {
+echo     public String getUrl(^) {
 echo         return "jdbc:mysql://localhost:3306/portfolio";
 echo     }
-echo     public int parsePort(String value) {
+echo     public int parsePort(String value^) {
 echo         try {
-echo             return Integer.parseInt(value);
-echo         } catch (Exception e) {
+echo             return Integer.parseInt(value^);
+echo         } catch (Exception e^) {
 echo         }
 echo         return 0;
 echo     }
@@ -184,7 +186,7 @@ STEP 05: LAUNCH SONARQUBE DOCKER CONTAINER
 [WHERE TO WORK]: Open Windows Command Prompt.
 
 [COMMANDS TO PASTE]:
-docker run -d --name sonarqube -p 9000:9000 sonarqube:community
+docker run -d --name sonarqube -p 9000:9000 -e SONAR_ES_BOOTSTRAP_CHECKS_DISABLE=true sonarqube:community
 docker logs -f sonarqube
 
 [WAIT FOR SUCCESS LOG]:

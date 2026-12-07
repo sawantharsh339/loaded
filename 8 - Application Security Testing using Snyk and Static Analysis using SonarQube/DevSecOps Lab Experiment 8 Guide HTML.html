@@ -7,7 +7,34 @@
     <style>
         @page {
             size: A4;
-            margin: 1.5cm;
+            margin: 1.5cm 1.4cm 1.7cm 1.4cm;
+            @bottom-left {
+                content: "Shah & Anchor Kutchhi Engineering College \2022  DevSecOps Lab (CSLOR2VS301) \2022  Yash Waghdhare (SAKEC-CYBER-PC11)";
+                font-family: 'Segoe UI', Arial, sans-serif;
+                font-size: 7.6pt;
+                color: #64748b;
+                border-top: 1px solid #cbd5e1;
+                padding-top: 6px;
+                white-space: nowrap;
+            }
+            @bottom-center {
+                content: "";
+                border-top: 1px solid #cbd5e1;
+            }
+            @bottom-right {
+                content: "Page " counter(page) " of " counter(pages);
+                font-family: 'Segoe UI', Arial, sans-serif;
+                font-size: 7.6pt;
+                font-weight: 600;
+                color: #475569;
+                border-top: 1px solid #cbd5e1;
+                padding-top: 6px;
+                white-space: nowrap;
+            }
+        }
+        * {
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
         }
         body {
             font-family: 'Segoe UI', Arial, sans-serif;
@@ -105,6 +132,7 @@
             font-size: 9.5pt;
             color: #1e3a8a;
             border-radius: 0 4px 4px 0;
+            break-inside: avoid;
         }
         .instruction-callout strong {
             color: #1d4ed8;
@@ -117,6 +145,7 @@
             overflow: hidden;
             border: 1px solid #333333;
             font-family: 'Consolas', 'Courier New', monospace;
+            break-inside: avoid;
         }
         .terminal-titlebar {
             background: linear-gradient(to bottom, #2d2d2d, #1f1f1f);
@@ -130,11 +159,11 @@
         }
         .terminal-body {
             padding: 10px 14px;
-            font-size: 9pt;
+            font-size: 8.5pt;
             line-height: 1.45;
             color: #cccccc;
             white-space: pre-wrap;
-            word-break: break-all;
+            word-break: break-word;
         }
         .t-prompt { color: #f5f5f5; font-weight: bold; }
         .t-cmd { color: #ffffff; font-weight: bold; }
@@ -152,6 +181,7 @@
             overflow: hidden;
             box-shadow: 0 2px 8px rgba(0,0,0,0.06);
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            break-inside: avoid;
         }
         .sonar-header {
             background-color: #233b5d;
@@ -340,13 +370,37 @@
         </tr>
         <tr>
             <td class="meta-label">Working Path:</td>
-            <td class="meta-val" colspan="3">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-app</td>
+            <td class="meta-val" colspan="3">C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp8\portfolio-app</td>
         </tr>
     </table>
 
+    <div style="background:linear-gradient(to right,#f8fafc,#eff6ff);border:1px solid #cbd5e1;border-left:5px solid #0284c7;border-radius:4px;padding:10px 14px;margin-bottom:14px;">
+        <div style="font-size:8pt;font-weight:800;color:#0284c7;letter-spacing:0.6px;text-transform:uppercase;">DevSecOps Laboratory Manual &bull; Practical 08</div>
+        <div style="font-size:12pt;font-weight:800;color:#0f172a;text-transform:uppercase;">Experiment 8: Application Security Testing Using Trivy (SCA) &amp; Static Code Analysis Using SonarQube (SAST)</div>
+    </div>
+
     <h2>1. Aim &amp; Industrial Scenario</h2>
     <p><strong>Aim:</strong> To perform application and code security testing using Trivy for Software Composition Analysis (SCA) and SonarQube for Static Application Security Testing (SAST), detecting vulnerabilities, misconfigurations, and code quality defects early in the software development lifecycle, remediating identified flaws, and verifying Quality Gate compliance.</p>
-    <p><strong>Industrial Scenario:</strong> A DevSecOps engineering team maintains an enterprise Java web application and an associated Docker deployment image. Prior to deploying releases to production, the team establishes an automated multi-layer security audit. They utilize <strong>Trivy</strong> to audit open-source dependencies (identifying critical third-party vulnerabilities such as the Log4Shell CVE-2021-44228 exploit) and inspect Dockerfiles for insecure privilege escalations. Simultaneously, they execute <strong>SonarQube</strong> static analysis to inspect internal source code for hardcoded database passwords, empty exception handlers, and security hotspots. Deficiencies are systematically remediated, and re-scans verify Quality Gate compliance.</p>
+    <p><strong>Industrial Scenario:</strong> A DevSecOps engineering team maintains an enterprise Java web application and an associated Docker deployment image. Prior to deploying releases to production, the team establishes an automated multi-layer security audit. They utilize <strong>Trivy</strong> (an open-source alternative to Snyk for Software Composition Analysis) to audit open-source dependencies (identifying critical third-party vulnerabilities such as the Log4Shell CVE-2021-44228 exploit) and inspect Dockerfiles for insecure privilege escalations. Simultaneously, they execute <strong>SonarQube</strong> static analysis to inspect internal source code for hardcoded database passwords, empty exception handlers, and security hotspots. Deficiencies are systematically remediated, and re-scans verify Quality Gate compliance.</p>
+
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Mapped CO</th>
+                <th>Course Outcome Statement</th>
+                <th>Cognitive Domain</th>
+                <th>Mapped PSO</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>CO3</strong></td>
+                <td>Examine application security and infrastructure automation using DevSecOps tools.</td>
+                <td>Bloom Level 4 (Analyze)</td>
+                <td>PSO 3</td>
+            </tr>
+        </tbody>
+    </table>
 
     <h2>2. Technical Theory: Purpose, Architecture &amp; Use Cases</h2>
 
@@ -394,12 +448,12 @@ Java version: 17.0.12, vendor: Eclipse Adoptium, runtime: C:\Program Files\Eclip
 
     <h3>Step 4.1: Software Composition Analysis (Trivy SCA) &amp; Log4Shell Detection</h3>
     <div class="instruction-callout">
-        <strong>Where to Work:</strong> Inside <code>C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-app</code>, scan the repository for vulnerable dependencies and Dockerfile misconfigurations.
+        <strong>Where to Work:</strong> Inside <code>C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp8\portfolio-app</code>, scan the repository for vulnerable dependencies and Dockerfile misconfigurations.
     </div>
 
     <div class="terminal-window">
         <div class="terminal-titlebar"><span>Command Prompt - SAKEC-CYBER-PC11</span><span>&minus; &square; &times;</span></div>
-        <div class="terminal-body"><span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-app&gt;</span> <span class="t-cmd">trivy fs --scanners vuln</span>
+        <div class="terminal-body"><span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp8\portfolio-app&gt;</span> <span class="t-cmd">trivy fs --scanners vuln .</span>
 2026-12-08T00:15:10.124Z	INFO	Vulnerability scanning is enabled
 2026-12-08T00:15:12.450Z	INFO	Detected pom.xml
 
@@ -419,10 +473,10 @@ Total: 3 (CRITICAL: 1, HIGH: 1, MEDIUM: 1, LOW: 0)
 | org.apache.logging.log4j:log4j-core | CVE-2021-45105   | MEDIUM   | 2.14.1            | 2.17.1        | log4j-core: Infinite recursion DoS    |
 +--------------------------------+------------------+----------+-------------------+---------------+---------------------------------------+
 
-<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-app&gt;</span> <span class="t-cmd">trivy fs --exit-code 1 --severity CRITICAL</span>
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp8\portfolio-app&gt;</span> <span class="t-cmd">trivy fs --exit-code 1 --severity CRITICAL .</span>
 ...
 <span class="t-red">[ERROR] Critical vulnerabilities detected!</span>
-<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-app&gt;</span> <span class="t-cmd">echo %errorlevel%</span>
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp8\portfolio-app&gt;</span> <span class="t-cmd">echo %errorlevel%</span>
 1</div>
     </div>
     <div class="caption">Figure 2: Trivy SCA scan catching critical Log4Shell exploit (CVE-2021-44228) and returning non-zero exit code 1.</div>
@@ -434,7 +488,7 @@ Total: 3 (CRITICAL: 1, HIGH: 1, MEDIUM: 1, LOW: 0)
 
     <div class="terminal-window">
         <div class="terminal-titlebar"><span>Command Prompt - SAKEC-CYBER-PC11</span><span>&minus; &square; &times;</span></div>
-        <div class="terminal-body"><span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-app&gt;</span> <span class="t-cmd">trivy fs --scanners vuln</span>
+        <div class="terminal-body"><span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp8\portfolio-app&gt;</span> <span class="t-cmd">trivy fs --scanners vuln .</span>
 2026-12-08T00:18:22.310Z	INFO	Vulnerability scanning is enabled
 2026-12-08T00:18:24.112Z	INFO	Detected pom.xml
 
@@ -444,7 +498,7 @@ Total: 0 (CRITICAL: 0, HIGH: 0, MEDIUM: 0, LOW: 0)
 
 <span class="t-green">No vulnerabilities found in dependencies.</span>
 
-<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-app&gt;</span> <span class="t-cmd">trivy fs --format json --output trivy-report.json</span>
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp8\portfolio-app&gt;</span> <span class="t-cmd">trivy fs --format json --output trivy-report.json .</span>
 2026-12-08T00:18:26.540Z	INFO	Saved scan report to trivy-report.json</div>
     </div>
     <div class="caption">Figure 3: Re-scan following Log4j dependency upgrade confirming zero critical vulnerabilities and generating compliance JSON report.</div>
@@ -459,7 +513,7 @@ Total: 0 (CRITICAL: 0, HIGH: 0, MEDIUM: 0, LOW: 0)
         <div class="terminal-body"><span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">docker run -d --name sonarqube -p 9000:9000 -e SONAR_ES_BOOTSTRAP_CHECKS_DISABLE=true sonarqube:community</span>
 a7d9e1f2b3c4567890abcdef1234567890abcdef1234567890abcdef1234567890
 
-<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-app&gt;</span> <span class="t-cmd">mvn clean verify sonar:sonar -Dtest=GreetingServiceTest -Dsonar.projectKey=portfolio-app -Dsonar.host.url=http://localhost:9000 -Dsonar.token=squ_1a2b3c4d5e6f7g8h9i0j</span>
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp8\portfolio-app&gt;</span> <span class="t-cmd">mvn clean compile sonar:sonar -Dsonar.projectKey=portfolio-app -Dsonar.host.url=http://localhost:9000 -Dsonar.token=squ_1a2b3c4d5e6f7g8h9i0j</span>
 [INFO] Scanning for projects...
 [INFO] --------------------< com.portfolio:portfolio-app >--------------------
 [INFO] --- sonar:3.10.0.2594:sonar (default-cli) @ portfolio-app ---
