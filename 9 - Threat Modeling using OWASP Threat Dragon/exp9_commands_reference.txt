@@ -1,0 +1,83 @@
+================================================================================
+SAKEC CYBER SECURITY ENGINEERING - DEVSECOPS LAB (CSLOR2VS301)
+EXPERIMENT 09: STRIDE THREAT MODELING & DAST VULNERABILITY AUDITING
+WORKSTATION ID: SAKEC-CYBER-PC11 | USER: Yash Waghdhare | BATCH: 2024-2028
+================================================================================
+
+HOW TO USE THIS COMMAND REFERENCE:
+- Open Command Prompt by pressing Win + R, typing cmd, and pressing Enter.
+- Commands are plain text with NO markdown stars. Copy and paste directly into cmd.
+- Follow the directory paths marked in [WHERE TO WORK] for each step.
+
+--------------------------------------------------------------------------------
+STEP 0: ENVIRONMENT VERIFICATION (DOCKER & NETWORK UTILITIES)
+--------------------------------------------------------------------------------
+[WHERE TO WORK]: Run inside Command Prompt at C:\Users\SAKEC-CYBER-PC11
+
+docker --version
+docker info
+curl --version
+
+--------------------------------------------------------------------------------
+STEP 1: CREATE EXPERIMENT DIRECTORY & POPULATE BASELINE WEB ASSETS
+--------------------------------------------------------------------------------
+[WHERE TO WORK]: Run inside Command Prompt at C:\Users\SAKEC-CYBER-PC11
+
+cd Documents
+mkdir threat-model-zap
+cd threat-model-zap
+
+echo ^<!DOCTYPE html^>^<html^>^<head^>^<title^>Portfolio Web App^</title^>^</head^>^<body^>^<h1^>Yash Waghdhare Portfolio^</h1^>^<p^>SAKEC Cyber Security DevSecOps Lab^</p^>^</body^>^</html^> > index.html
+
+--------------------------------------------------------------------------------
+STEP 2: RUN INITIAL UNHARDENED WEB APPLICATION CONTAINER (PORT 8080)
+--------------------------------------------------------------------------------
+[WHERE TO WORK]: Run inside C:\Users\SAKEC-CYBER-PC11\Documents\threat-model-zap
+
+docker run -d --name web-baseline -p 8080:80 -v "%cd%":/usr/share/nginx/html:ro nginx:alpine
+docker ps --filter name=web-baseline
+
+--------------------------------------------------------------------------------
+STEP 3: CONDUCT BASELINE RESPONSE HEADER & THREAT AUDIT (PRE-FIX)
+--------------------------------------------------------------------------------
+[WHERE TO WORK]: Run inside C:\Users\SAKEC-CYBER-PC11\Documents\threat-model-zap
+
+curl -I http://localhost:8080
+
+Note the vulnerabilities identified in baseline response:
+- Server banner exposed: Server: nginx/1.27.x (Information Disclosure)
+- Missing Content-Security-Policy (Tampering / XSS Risk)
+- Missing X-Frame-Options (Spoofing / Clickjacking Risk)
+- Missing X-Content-Type-Options (MIME-Sniffing Risk)
+
+--------------------------------------------------------------------------------
+STEP 4: APPLY DEFENSIVE REMEDIATION (DEPLOY HARDENED NGINX CONFIGURATION)
+--------------------------------------------------------------------------------
+[WHERE TO WORK]: Run inside C:\Users\SAKEC-CYBER-PC11\Documents\threat-model-zap
+
+Verify that nginx.conf is placed in the folder, then deploy the hardened container on port 8081:
+
+docker run -d --name web-hardened -p 8081:80 -v "%cd%/nginx.conf":/etc/nginx/conf.d/default.conf:ro -v "%cd%":/usr/share/nginx/html:ro nginx:alpine
+docker ps
+
+--------------------------------------------------------------------------------
+STEP 5: POST-REMEDIATION AUDIT & THREAT MODEL VERIFICATION (PORT 8081)
+--------------------------------------------------------------------------------
+[WHERE TO WORK]: Run inside C:\Users\SAKEC-CYBER-PC11\Documents\threat-model-zap
+
+curl -I http://localhost:8081
+
+Verify that all security quality gates and response headers are now enforced:
+- Content-Security-Policy: default-src 'self'... (Mitigates Tampering / XSS)
+- X-Frame-Options: DENY (Mitigates Clickjacking)
+- X-Content-Type-Options: nosniff (Mitigates MIME Sniffing)
+- Referrer-Policy: strict-origin-when-cross-origin (Mitigates Leakage)
+- server_tokens off: Server banner version removed
+
+--------------------------------------------------------------------------------
+STEP 6: RESOURCE AUDIT & GRACEFUL CONTAINER CLEANUP
+--------------------------------------------------------------------------------
+[WHERE TO WORK]: Run inside C:\Users\SAKEC-CYBER-PC11\Documents\threat-model-zap
+
+docker rm -f web-baseline web-hardened
+docker ps -a

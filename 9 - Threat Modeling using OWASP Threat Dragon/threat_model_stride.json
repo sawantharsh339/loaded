@@ -1,0 +1,82 @@
+{
+  "project": {
+    "name": "Portfolio Web Application",
+    "course": "DevSecOps Lab (CSLOR2VS301)",
+    "institution": "Shah & Anchor Kutchhi Engineering College (SAKEC)",
+    "student": "Yash Waghdhare",
+    "workstation": "SAKEC-CYBER-PC11",
+    "methodology": "STRIDE Threat Modeling"
+  },
+  "assets": [
+    "User Session Credentials",
+    "Static Web Application Code & Assets",
+    "Server Host Infrastructure & Integrity",
+    "Client-Side DOM Execution Environment"
+  ],
+  "entry_points": [
+    "HTTP Port 80 / 8080 Endpoints",
+    "Contact & Feedback Web Forms",
+    "URL Query Parameters & Route Navigation",
+    "HTTP Request & Response Headers"
+  ],
+  "trust_boundaries": [
+    {
+      "boundary": "TB-01: Untrusted Public Internet to NGINX Web Server",
+      "description": "Separates external client browser requests from the local containerized host process."
+    },
+    {
+      "boundary": "TB-02: Web Server to Backend Container Execution Space",
+      "description": "Separates the NGINX reverse-proxy process from backend application logic and runtime filesystem."
+    }
+  ],
+  "threats": [
+    {
+      "id": "THR-01",
+      "stride_category": "Spoofing",
+      "component": "Login & Authentication Forms",
+      "description": "Adversary captures or predicts unencrypted session cookies or credentials via cleartext transport.",
+      "impact": "High (Session hijacking, identity theft)",
+      "mitigation": "Enforce HTTPS/TLS, set Secure, HttpOnly, and SameSite=Strict cookie flags."
+    },
+    {
+      "id": "THR-02",
+      "stride_category": "Tampering",
+      "component": "Client-Side DOM & Static Scripts",
+      "description": "Cross-Site Scripting (XSS) or untrusted script injection alters webpage behavior in victim browsers.",
+      "impact": "High (Client-side execution tampering, credential skimming)",
+      "mitigation": "Implement Content-Security-Policy (CSP) restricting scripts to 'self'; sanitize DOM inputs."
+    },
+    {
+      "id": "THR-03",
+      "stride_category": "Repudiation",
+      "component": "Application Transaction Logs",
+      "description": "Lack of centralized, tamper-evident audit logs permits malicious actors to deny unauthorized actions.",
+      "impact": "Medium (Inability to attribute incidents or perform forensic audit)",
+      "mitigation": "Implement centralized NGINX access and error logging; forward events to immutable SIEM."
+    },
+    {
+      "id": "THR-04",
+      "stride_category": "Information Disclosure",
+      "component": "HTTP Response Headers & Error Pages",
+      "description": "Default server banners (e.g., Server: nginx/1.27.0) and missing security headers expose infrastructure details and permit clickjacking.",
+      "impact": "Medium (Server version fingerprinting, UI redressing/clickjacking)",
+      "mitigation": "Disable server_tokens; enforce X-Frame-Options: DENY, X-Content-Type-Options: nosniff."
+    },
+    {
+      "id": "THR-05",
+      "stride_category": "Denial of Service",
+      "component": "Web Server Connection Pool",
+      "description": "Volumetric HTTP request flooding or slow HTTP attacks exhaust server socket buffers.",
+      "impact": "High (Application unresponsiveness, denial of service to legitimate learners)",
+      "mitigation": "Configure rate-limiting zones (limit_req_zone), request timeout thresholds, and reverse-proxy buffering."
+    },
+    {
+      "id": "THR-06",
+      "stride_category": "Elevation of Privilege",
+      "component": "Container Execution Context & Routing",
+      "description": "Process running as root within container exploits kernel vulnerability or unauthenticated admin paths.",
+      "impact": "Critical (Host compromise, container breakout)",
+      "mitigation": "Run container processes as non-root unprivileged users (UID 101); enforce strict route access controls."
+    }
+  ]
+}
