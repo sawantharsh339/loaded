@@ -19,8 +19,11 @@ HOW AND WHERE TO WORK (EASY REFERENCE)
    
 2. TARGET APPLICATION URL:
    - We will test the local portfolio website developed in Experiments 1-3.
+   - Note: While the syllabus header mentions Maven, this workstation guide
+     executes Selenium WebDriver via Python/pytest and emits standard JUnit XML
+     (results.xml) for Jenkins JUnit reporting.
    - You can run Python's built-in web server in your portfolio directory:
-     cd C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website
+     cd C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp2\portfolio-website
      python -m http.server 8081
    - Target URL: http://localhost:8081 (or http://127.0.0.1:8081)
 
@@ -54,7 +57,7 @@ STEP 01: SETUP EXPERIMENT WORKSPACE & LOCAL TARGET WEB SERVER
 cd C:\Users\SAKEC-CYBER-PC11\Documents
 mkdir DevSecOps_Lab_Exp4
 cd DevSecOps_Lab_Exp4
-start cmd /k "cd C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website && python -m http.server 8081"
+start cmd /k "cd C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp2\portfolio-website && python -m http.server 8081"
 
 (This pops up a small terminal window hosting your portfolio at http://localhost:8081)
 
@@ -87,7 +90,7 @@ echo from selenium.webdriver.chrome.options import Options
 echo from selenium.webdriver.common.by import By
 echo.
 echo APP_URL = os.environ.get("APP_URL", "http://localhost:8081"^)
-echo EXPECTED_TITLE = os.environ.get("EXPECTED_TITLE", ""^)
+echo EXPECTED_TITLE = os.environ.get("EXPECTED_TITLE", "Portfolio"^)
 echo.
 echo @pytest.fixture
 echo def driver(^):
@@ -106,6 +109,7 @@ echo     driver.get(APP_URL^)
 echo     assert driver.title.strip(^) != ""
 echo.
 echo def test_page_title_matches_expected(driver^):
+echo     assert EXPECTED_TITLE.strip(^) != ""
 echo     driver.get(APP_URL^)
 echo     assert EXPECTED_TITLE.lower(^) in driver.title.lower(^)
 echo.

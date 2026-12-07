@@ -6,7 +6,7 @@ from selenium.webdriver.common.by import By
 
 # Read configuration from environment variables with safe defaults for local and CI/CD runs
 APP_URL = os.environ.get("APP_URL", "http://localhost:8081")
-EXPECTED_TITLE = os.environ.get("EXPECTED_TITLE", "")
+EXPECTED_TITLE = os.environ.get("EXPECTED_TITLE", "Portfolio")
 
 
 @pytest.fixture
@@ -19,6 +19,7 @@ def driver():
     options.add_argument("--no-sandbox")
     # Overcome limited shared memory space in server environments
     options.add_argument("--disable-dev-shm-usage")
+    options.add_argument("--disable-gpu")
     # Standard desktop viewport resolution
     options.add_argument("--window-size=1920,1080")
 
@@ -37,8 +38,9 @@ def test_page_has_title(driver):
 
 def test_page_title_matches_expected(driver):
     """Test Case 2: Verifies that the page title contains the expected branding/student identification string."""
+    assert EXPECTED_TITLE.strip() != "", "EXPECTED_TITLE environment variable must not be empty."
     driver.get(APP_URL)
-    assert EXPECTED_TITLE in driver.title, (
+    assert EXPECTED_TITLE.lower() in driver.title.lower(), (
         f"Verification Failed: Expected '{EXPECTED_TITLE}' not found inside page title '{driver.title}'"
     )
 
