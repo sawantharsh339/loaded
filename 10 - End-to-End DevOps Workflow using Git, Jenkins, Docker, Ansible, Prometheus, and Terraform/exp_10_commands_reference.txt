@@ -2,256 +2,195 @@
   SHAH & ANCHOR KUTCHHI ENGINEERING COLLEGE (SAKEC), CHEMBUR, MUMBAI
   DEPARTMENT OF CYBER SECURITY | ACADEMIC YEAR: 2026-2027
   T.Y. B.TECH (SEMESTER V, BATCH 2024-2028) - DEVSECOPS LAB (CSLOR2VS301)
-  
+
   STUDENT NAME  : Yash Waghdhare
   WORKSTATION   : SAKEC-CYBER-PC11
   BASE FOLDER   : C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp10
-  EXPERIMENT 10 : END-TO-END DEVSECOPS PIPELINE & CLOUD INFRASTRUCTURE AUTOMATION
-                  (GIT, JENKINS, DOCKER, TERRAFORM, ANSIBLE, PROMETHEUS)
+  EXPERIMENT 10 : END-TO-END DEVSECOPS WORKFLOW USING GIT, GITHUB, JENKINS,
+                  DOCKER, ANSIBLE, PROMETHEUS, AND TERRAFORM
 ================================================================================
 
 --------------------------------------------------------------------------------
 HOW AND WHERE TO WORK (EASY REFERENCE)
 --------------------------------------------------------------------------------
 1. LOCAL MACHINE PRE-REQUISITES:
-   - Docker Desktop running with Linux Container mode enabled on Windows 11.
-   - Terraform CLI installed and added to PATH (Check: terraform -version).
-   - Jenkins server running locally on http://localhost:8080.
-   - Prometheus server running locally on http://localhost:9090 (via Docker).
-   - Application running locally on http://localhost:8080 (App) or http://localhost:9100 (Node Exporter).
+   - Git CLI installed and configured (Check: git --version).
+   - Docker Desktop running in Linux Container mode on Windows 11.
+   - Terraform CLI v1.5+ installed and added to PATH (Check: terraform -version).
+   - Python 3.10+ with pytest and PyYAML installed (Check: python -m pytest --version).
+   - Jenkins server running locally on http://localhost:8080 (Git + Pipeline plugins).
+   - Prometheus server launched on http://localhost:9090 (via Docker).
 
-2. WORKFLOW OVERVIEW IN THIS EXPERIMENT:
-   - Step 00: Verify all CLI tools (Git, Docker, Terraform, curl).
-   - Step 01: Setup workspace and write Terraform Infrastructure-as-Code (main.tf).
-   - Step 02: Initialize and apply Terraform to provision local/cloud infrastructure.
-   - Step 03: Author Ansible configuration management playbook (playbook.yml).
-   - Step 04: Author complete multi-stage CI/CD Jenkinsfile with automated gates.
-   - Step 05: Configure Prometheus monitoring target (prometheus.yml) and launch container.
-   - Step 06: Run end-to-end pipeline execution and verify metrics & health endpoints.
-   - Step 07: Graceful infrastructure teardown and resource cleanup.
+2. INCLUDED SUPPORTING FILES IN THIS EXPERIMENT FOLDER:
+   - index.html        : Portfolio web application landing page
+   - nginx.conf        : Hardened NGINX config (security headers + /healthz + /stub_status)
+   - Dockerfile        : Container packaging definition with HEALTHCHECK
+   - .dockerignore     : Excludes Git metadata, Terraform state, and docs from build context
+   - test_app.py       : Automated Pytest/Unittest suite (static policy + live header checks)
+   - requirements.txt  : Python test dependencies (pytest, requests, PyYAML)
+   - main.tf           : Executable Terraform IaC (Docker network, app :8085, exporter :9113)
+   - cloud_infra.tf    : Reference multi-cloud Terraform IaC (AWS EC2, GCP VM, Azure VM)
+   - inventory.ini     : Ansible managed host inventory
+   - playbook.yml      : Idempotent Ansible configuration & HTTP compliance playbook
+   - Jenkinsfile       : 8-stage Declarative CI/CD Pipeline-as-Code
+   - prometheus.yml    : Prometheus scrape configuration for :9090 and :9113/metrics
+
+3. WORKFLOW OVERVIEW IN THIS EXPERIMENT:
+   - Step 00: Verify all CLI tools (Git, Docker, Terraform, Python/Pytest, curl).
+   - Step 01: Setup workspace, copy supporting files, and run automated Pytest suite.
+   - Step 02: Version control with Git and synchronize repository to GitHub.
+   - Step 03: Build custom hardened Docker container image and verify locally.
+   - Step 04: Initialize, plan, and apply Terraform IaC (plus validate cloud_infra.tf).
+   - Step 05: Execute Ansible playbook for automated deployment verification.
+   - Step 06: Trigger 8-stage Jenkins CI/CD pipeline with automated JUnit reporting.
+   - Step 07: Launch Prometheus continuous monitoring and verify UP scrape targets.
+   - Step 08: Graceful infrastructure teardown and container/network cleanup.
 
 ================================================================================
 STEP 00: TOOLCHAIN & PRE-REQUISITE VERIFICATION
 ================================================================================
-[WHERE TO WORK]: Open Windows Command Prompt (cmd.exe).
+[WHERE TO WORK]: Open Windows Command Prompt (Win + R -> cmd -> Enter).
 
 git --version
 docker --version
 terraform -version
+python --version
+python -m pytest --version
 curl --version
 
 ================================================================================
-STEP 01: CREATE EXPERIMENT WORKSPACE & INFRASTRUCTURE CODE (TERRAFORM)
+STEP 01: SETUP WORKSPACE & RUN AUTOMATED UNIT/POLICY TESTS
 ================================================================================
 [WHERE TO WORK]: Inside Windows Command Prompt.
 
 cd C:\Users\SAKEC-CYBER-PC11\Documents
 mkdir DevSecOps_Lab_Exp10
 cd DevSecOps_Lab_Exp10
-mkdir terraform-infra
-cd terraform-infra
 
-(
-echo terraform {
-echo   required_providers {
-echo     docker = {
-echo       source  = "kreuzwerker/docker"
-echo       version = "~> 3.0.1"
-echo     }
-echo   }
-echo }
-echo.
-echo provider "docker" {}
-echo.
-echo resource "docker_network" "devsecops_net" {
-echo   name = "devsecops_network"
-echo }
-echo.
-echo resource "docker_image" "portfolio_img" {
-echo   name         = "nginx:alpine"
-echo   keep_locally = true
-echo }
-echo.
-echo resource "docker_container" "portfolio_prod" {
-echo   image = docker_image.portfolio_img.image_id
-echo   name  = "portfolio-prod-app"
-echo   networks_advanced {
-echo     name = docker_network.devsecops_net.name
-echo   }
-echo   ports {
-echo     internal = 80
-echo     external = 8085
-echo   }
-echo }
-) > main.tf
+(Copy all supporting files from your practical folder into DevSecOps_Lab_Exp10, then install Python deps):
+pip install -r requirements.txt
 
-type main.tf
+(Run automated static validation & policy tests with JUnit XML output):
+python -m pytest test_app.py -v --junitxml=results.xml
+
+[EXPECTED OUTPUT]:
+4 passed, 1 skipped in 0.15s (live test activates after deployment in Step 05/06).
 
 ================================================================================
-STEP 02: INITIALIZE & APPLY TERRAFORM INFRASTRUCTURE
+STEP 02: GIT VERSION CONTROL & GITHUB SYNCHRONIZATION
 ================================================================================
-[WHERE TO WORK]: Inside C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp10\terraform-infra
+[WHERE TO WORK]: Inside C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp10
+[PRE-STEP]: Create an empty repository named "devsecops-exp10-pipeline" on GitHub.
 
+git init -b main
+git status
+git add index.html nginx.conf Dockerfile .dockerignore test_app.py requirements.txt main.tf cloud_infra.tf inventory.ini playbook.yml prometheus.yml Jenkinsfile
+git commit -m "feat(exp10): initialize end-to-end DevSecOps pipeline, IaC, Ansible, and Prometheus stack"
+
+(Create feature branch to verify Git branching collaboration workflow):
+git switch -c feature/monitoring-alerts
+git log --oneline -n 2
+git switch main
+git branch -d feature/monitoring-alerts
+
+(Push to GitHub remote - replace YOUR_GITHUB_USERNAME):
+git remote add origin https://github.com/YOUR_GITHUB_USERNAME/devsecops-exp10-pipeline.git
+git push -u origin main
+
+================================================================================
+STEP 03: BUILD CUSTOM HARDENED DOCKER CONTAINER IMAGE
+================================================================================
+[WHERE TO WORK]: Inside C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp10
+
+docker build -t portfolio-exp10:1.0 .
+docker images portfolio-exp10:1.0
+docker history portfolio-exp10:1.0
+
+[OPTIONAL TRIVY IMAGE SCAN]:
+trivy image --severity HIGH,CRITICAL --ignore-unfixed portfolio-exp10:1.0
+
+================================================================================
+STEP 04: INFRASTRUCTURE PROVISIONING WITH TERRAFORM
+================================================================================
+[WHERE TO WORK]: Inside C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp10
+
+(Initialize Terraform providers and validate HCL syntax):
 terraform init
+terraform validate
 terraform plan
+
+(Provision Docker network, portfolio-prod-app on :8085, and nginx-exporter on :9113):
 terraform apply -auto-approve
-docker ps --filter "name=portfolio-prod-app"
-curl -I http://localhost:8085
+
+(Verify provisioned resources & health endpoints):
+docker ps --filter "name=portfolio-prod-app" --filter "name=nginx-exporter"
+curl -I http://localhost:8085/healthz
+curl -s http://localhost:9113/metrics | findstr nginx_up
+
+[MULTI-CLOUD AWS / GCP / AZURE NOTE]:
+Review cloud_infra.tf for ready-to-uncomment AWS EC2, GCP Compute Engine, and
+Azure Linux VM resource definitions using the same terraform init/plan/apply cycle.
 
 ================================================================================
-STEP 03: CONFIGURE ANSIBLE CONFIGURATION MANAGEMENT PLAYBOOK
-================================================================================
-[WHERE TO WORK]: Inside C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp10
-
-cd C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp10
-mkdir ansible-config
-cd ansible-config
-
-(
-echo ---
-echo - name: Configure and Deploy DevSecOps Production Web Node
-echo   hosts: localhost
-echo   connection: local
-echo   tasks:
-echo     - name: Ensure target directory exists for deployment
-echo       file:
-echo         path: /var/www/portfolio
-echo         state: directory
-echo         mode: '0755'
-echo.
-echo     - name: Validate web application container health
-echo       uri:
-echo         url: http://localhost:8085
-echo         status_code: 200
-echo       register: result
-echo       until: result.status == 200
-echo       retries: 5
-echo       delay: 2
-echo.
-echo     - name: Confirm configuration compliance
-echo       debug:
-echo         msg: "Production web server is healthy and responding with HTTP 200 OK."
-) > playbook.yml
-
-type playbook.yml
-
-================================================================================
-STEP 04: AUTHOR COMPREHENSIVE DEVSECOPS JENKINSFILE (PIPELINE-AS-CODE)
+STEP 05: AUTOMATED DEPLOYMENT & COMPLIANCE VERIFICATION VIA ANSIBLE
 ================================================================================
 [WHERE TO WORK]: Inside C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp10
 
-mkdir pipeline-project
-cd pipeline-project
+(Execute Ansible playbook inside containerized Alpine/Ansible control node on Windows):
+docker run --rm --add-host=host.docker.internal:host-gateway -e ANSIBLE_TARGET_URL=http://host.docker.internal:8085 -v "%cd%":/ansible -w /ansible alpine/ansible ansible-playbook -i inventory.ini playbook.yml
 
-(
-echo pipeline {
-echo     agent any
-echo     environment {
-echo         IMAGE_TAG = "portfolio-app:${BUILD_NUMBER}"
-echo     }
-echo     stages {
-echo         stage('Checkout'^) {
-echo             steps {
-echo                 echo 'Pulling verified application code from GitHub repository...'
-echo                 checkout scm
-echo             }
-echo         }
-echo         stage('Security Lint & SAST'^) {
-echo             steps {
-echo                 echo 'Running static analysis and Trivy filesystem vulnerability checks...'
-echo                 bat 'trivy fs --severity HIGH,CRITICAL --exit-code 0 .'
-echo             }
-echo         }
-echo         stage('Container Build & Scan'^) {
-echo             steps {
-echo                 echo 'Building immutable Docker container image...'
-echo                 bat 'docker build -t %IMAGE_TAG% .'
-echo                 echo 'Scanning image layers with Trivy...'
-echo                 bat 'trivy image --severity CRITICAL --exit-code 0 %IMAGE_TAG%'
-echo             }
-echo         }
-echo         stage('Provision Infra (Terraform)'^) {
-echo             steps {
-echo                 echo 'Executing Terraform plan and apply...'
-echo                 bat 'cd ../terraform-infra && terraform apply -auto-approve'
-echo             }
-echo         }
-echo         stage('Automated Deployment'^) {
-echo             steps {
-echo                 echo 'Deploying application container to production cluster...'
-echo                 bat 'docker run -d --name portfolio-live -p 8086:80 nginx:alpine'
-echo             }
-echo         }
-echo         stage('Smoke Testing'^) {
-echo             steps {
-echo                 echo 'Asserting HTTP 200 OK availability...'
-echo                 bat 'curl -f http://localhost:8086 || exit 1'
-echo             }
-echo         }
-echo     }
-echo     post {
-echo         success {
-echo             echo 'DevSecOps Full CI/CD Pipeline Executed Successfully!'
-echo         }
-echo         failure {
-echo             echo 'Quality Gate Tripped! Pipeline Aborted.'
-echo         }
-echo     }
-echo }
-) > Jenkinsfile
+(Note: On Linux/WSL2 with native Ansible installed, run directly):
+ansible-playbook -i inventory.ini playbook.yml
 
-type Jenkinsfile
+(Run live automated Pytest verification against port 8085):
+set "LIVE_TEST=1" && python -m pytest test_app.py -v --junitxml=live-results.xml
 
 ================================================================================
-STEP 05: CONFIGURE PROMETHEUS CONTINUOUS MONITORING
+STEP 06: END-TO-END JENKINS CI/CD PIPELINE EXECUTION
+================================================================================
+[WHERE TO WORK]: Web Browser at http://localhost:8080
+
+1. Open Jenkins Dashboard -> Click "New Item".
+2. Name: devsecops-exp10-e2e -> Select "Pipeline" -> Click "OK".
+3. Under Pipeline section:
+   - Definition: "Pipeline script from SCM"
+   - SCM: "Git"
+   - Repository URL: https://github.com/YOUR_GITHUB_USERNAME/devsecops-exp10-pipeline.git
+     (or your pushed GitHub URL from Step 02)
+   - Branch Specifier: */main
+   - Script Path: Jenkinsfile
+4. Click "Save" -> Click "Build Now".
+5. Observe all 8 stages turn GREEN in Stage View and inspect Test Results (JUnit XML).
+
+================================================================================
+STEP 07: PROMETHEUS CONTINUOUS MONITORING & TARGET VERIFICATION
 ================================================================================
 [WHERE TO WORK]: Inside C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp10
 
-cd C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp10
-mkdir prometheus-monitoring
-cd prometheus-monitoring
-
-(
-echo global:
-echo   scrape_interval: 5s
-echo.
-echo scrape_configs:
-echo   - job_name: 'devsecops_app_monitor'
-echo     static_configs:
-echo       - targets: ['host.docker.internal:8085']
-echo         labels:
-echo           app: 'portfolio_web'
-echo           environment: 'production'
-echo           student: 'Yash_Waghdhare'
-echo           workstation: 'SAKEC_CYBER_PC11'
-) > prometheus.yml
-
-(Run Prometheus Container on port 9090):
-docker run -d --name prometheus-server -p 9090:9090 -v "%cd%/prometheus.yml":/etc/prometheus/prometheus.yml:ro prom/prometheus:v2.53.0
-docker ps --filter "name=prometheus-server"
-
-(Verify in Browser):
-Open http://localhost:9090/targets
-Open http://localhost:9090/graph
-
-================================================================================
-STEP 06: AUDIT RUNNING PIPELINE INFRASTRUCTURE & METRICS
-================================================================================
-[WHERE TO WORK]: Inside Windows Command Prompt.
-
+docker run -d --name prometheus-server -p 9090:9090 --add-host=host.docker.internal:host-gateway -v "%cd%/prometheus.yml":/etc/prometheus/prometheus.yml:ro prom/prometheus:v2.53.0
 docker ps --format "table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}"
-curl -I http://localhost:8085
-curl -I http://localhost:9090
+
+(Verify scrape endpoints via CLI):
+curl -I http://localhost:9090/-/ready
+curl -s "http://localhost:9090/api/v1/targets"
+
+(Verify in Web Browser):
+1. Open http://localhost:9090/targets
+   -> Confirm both "prometheus_self" and "devsecops_portfolio_nginx" show State: UP (Green).
+2. Open http://localhost:9090/graph
+   -> Execute PromQL queries:
+      up
+      nginx_http_requests_total
+      nginx_connections_active
 
 ================================================================================
-STEP 07: GRACEFUL INFRASTRUCTURE TEARDOWN & RESOURCE CLEANUP
+STEP 08: GRACEFUL INFRASTRUCTURE TEARDOWN & CLEANUP
 ================================================================================
-[WHERE TO WORK]: Inside Windows Command Prompt.
+[WHERE TO WORK]: Inside C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp10
 
-cd C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp10\terraform-infra
+docker rm -f prometheus-server 2>nul || ver >nul
 terraform destroy -auto-approve
-
-docker rm -f prometheus-server portfolio-live 2>nul || exit 0
+docker rmi portfolio-exp10:1.0 2>nul || ver >nul
 docker ps -a
 
 ================================================================================
