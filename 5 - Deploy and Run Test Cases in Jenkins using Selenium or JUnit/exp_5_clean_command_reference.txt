@@ -58,7 +58,8 @@ cd DevSecOps_Lab_Exp5
 
 mkdir portfolio-web-app
 cd portfolio-web-app
-xcopy /E /I /H C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp1\portfolio-website .
+xcopy /E /I /H C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp2\portfolio-website .
+if not exist images mkdir images
 
 (Create clean production Dockerfile):
 (
@@ -71,8 +72,8 @@ echo.
 echo # Expose container port
 echo EXPOSE 80
 echo.
-echo # Healthcheck for production verification
-echo HEALTHCHECK --interval=30s --timeout=3s CMD curl -f http://localhost/ || exit 1
+echo # Healthcheck for production verification - uses BusyBox wget included in Alpine
+echo HEALTHCHECK --interval=30s --timeout=3s CMD wget -q --spider http://localhost/ || exit 1
 ) > Dockerfile
 
 type Dockerfile
@@ -96,7 +97,7 @@ echo                 echo 'Cloning portfolio web application from GitHub reposit
 echo                 checkout scm
 echo             }
 echo         }
-echo         stage('Source Scan (Trivy)'^) {
+echo         stage('Source Scan ^(Trivy^)'^) {
 echo             steps {
 echo                 echo 'Executing static filesystem and secret vulnerability assessment...'
 echo                 bat 'trivy fs --scanners vuln,secret --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 .'
@@ -108,7 +109,7 @@ echo                 echo "Building Docker container image: ^${IMAGE}..."
 echo                 bat "docker build -t ^%IMAGE^% ."
 echo             }
 echo         }
-echo         stage('Image Scan (Trivy)'^) {
+echo         stage('Image Scan ^(Trivy^)'^) {
 echo             steps {
 echo                 echo "Scanning built Docker image ^${IMAGE} for CVEs..."
 echo                 bat "trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 ^%IMAGE^%"
@@ -117,7 +118,7 @@ echo         }
 echo         stage('Deploy'^) {
 echo             steps {
 echo                 echo 'Deploying application container to local Docker daemon...'
-echo                 bat 'docker rm -f web-app || exit 0'
+echo                 bat 'docker rm -f web-app 2^>nul || ver ^>nul'
 echo                 bat "docker run -d --name web-app -p 8081:80 ^%IMAGE^%"
 echo                 bat 'timeout /t 5 /nobreak'
 echo             }
