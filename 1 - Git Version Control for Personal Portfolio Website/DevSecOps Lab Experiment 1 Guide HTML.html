@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevSecOps Lab Experiment 1 - SAKEC</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 1.5cm;
+        }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            color: #1e293b;
+            background-color: #ffffff;
+            line-height: 1.5;
+            font-size: 10.5pt;
+            margin: 0;
+            padding: 20px;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .header-table {
+            width: 100%;
+            border-collapse: collapse;
+            border-bottom: 2px solid #0284c7;
+            margin-bottom: 18px;
+            padding-bottom: 8px;
+        }
+        .header-table td {
+            vertical-align: middle;
+            border: none;
+            padding: 4px;
+        }
+        .inst-title {
+            font-size: 13pt;
+            font-weight: 800;
+            color: #0f172a;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .inst-sub {
+            font-size: 9pt;
+            color: #475569;
+        }
+        .dept-title {
+            font-size: 10.5pt;
+            font-weight: 700;
+            color: #0284c7;
+            margin-top: 2px;
+        }
+        .metadata-box {
+            width: 100%;
+            border: 1px solid #cbd5e1;
+            border-collapse: collapse;
+            margin-bottom: 16px;
+            background-color: #f8fafc;
+        }
+        .metadata-box td {
+            border: 1px solid #cbd5e1;
+            padding: 6px 10px;
+            font-size: 9.5pt;
+        }
+        .meta-label {
+            font-weight: 700;
+            color: #334155;
+            background-color: #f1f5f9;
+            width: 18%;
+        }
+        .meta-val {
+            color: #0f172a;
+            width: 32%;
+        }
+        h2 {
+            font-size: 11.5pt;
+            color: #0f172a;
+            border-bottom: 1.5px solid #e2e8f0;
+            padding-bottom: 4px;
+            margin-top: 20px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        h3 {
+            font-size: 10.5pt;
+            color: #0369a1;
+            margin-top: 14px;
+            margin-bottom: 6px;
+        }
+        p, li {
+            text-align: justify;
+            margin-bottom: 6px;
+        }
+        ul, ol {
+            margin-top: 4px;
+            margin-bottom: 8px;
+            padding-left: 22px;
+        }
+        .instruction-callout {
+            background-color: #eff6ff;
+            border-left: 4px solid #3b82f6;
+            padding: 8px 12px;
+            margin: 10px 0;
+            font-size: 9.5pt;
+            color: #1e3a8a;
+            border-radius: 0 4px 4px 0;
+        }
+        .instruction-callout strong {
+            color: #1d4ed8;
+        }
+        .terminal-window {
+            background-color: #0c0c0c;
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            margin: 12px 0 16px 0;
+            overflow: hidden;
+            border: 1px solid #333333;
+            font-family: 'Consolas', 'Courier New', monospace;
+        }
+        .terminal-titlebar {
+            background: linear-gradient(to bottom, #2d2d2d, #1f1f1f);
+            color: #cccccc;
+            padding: 5px 12px;
+            font-size: 8.5pt;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #333333;
+        }
+        .terminal-body {
+            padding: 10px 14px;
+            font-size: 9pt;
+            line-height: 1.45;
+            color: #cccccc;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        .t-prompt { color: #f5f5f5; font-weight: bold; }
+        .t-cmd { color: #ffffff; font-weight: bold; }
+        .t-cyan { color: #56b6c2; }
+        .t-green { color: #98c379; }
+        .t-yellow { color: #e5c07b; }
+        .t-red { color: #e06c75; font-weight: bold; }
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0 16px 0;
+            font-size: 9pt;
+        }
+        .data-table th, .data-table td {
+            border: 1px solid #cbd5e1;
+            padding: 6px 10px;
+            text-align: left;
+        }
+        .data-table th {
+            background-color: #0f172a;
+            color: #ffffff;
+            font-weight: 600;
+        }
+        .data-table tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+        .viva-q {
+            font-weight: 700;
+            color: #0f172a;
+            margin-top: 10px;
+            margin-bottom: 2px;
+        }
+        .viva-a {
+            color: #334155;
+            margin-bottom: 8px;
+        }
+        .caption {
+            font-size: 8.5pt;
+            color: #64748b;
+            text-align: center;
+            font-style: italic;
+            margin-top: -8px;
+            margin-bottom: 12px;
+        }
+    </style>
+</head>
+<body>
+
+    <table class="header-table">
+        <tr>
+            <td style="width: 80%;">
+                <div class="inst-title">Shah &amp; Anchor Kutchhi Engineering College</div>
+                <div class="inst-sub">Autonomous Institute Affiliated to University of Mumbai &bull; Accredited with 'A' Grade</div>
+                <div class="dept-title">DEPARTMENT OF CYBER SECURITY &bull; ACADEMIC YEAR 2026&ndash;2027</div>
+            </td>
+            <td style="width: 20%; text-align: right; font-size: 9pt; color: #475569;">
+                <strong>DevSecOps Lab</strong><br>
+                Semester V
+            </td>
+        </tr>
+    </table>
+
+    <table class="metadata-box">
+        <tr>
+            <td class="meta-label">Course Code:</td>
+            <td class="meta-val">CSLOR2VS301</td>
+            <td class="meta-label">Course Title:</td>
+            <td class="meta-val">DevSecOps Lab</td>
+        </tr>
+        <tr>
+            <td class="meta-label">Experiment No:</td>
+            <td class="meta-val">01</td>
+            <td class="meta-label">CO / BL Mapping:</td>
+            <td class="meta-val">CO1 (BL3) / PSO2</td>
+        </tr>
+        <tr>
+            <td class="meta-label">Student Name:</td>
+            <td class="meta-val">Yash Waghdhare</td>
+            <td class="meta-label">Workstation ID:</td>
+            <td class="meta-val">SAKEC-CYBER-PC11</td>
+        </tr>
+        <tr>
+            <td class="meta-label">Working Path:</td>
+            <td class="meta-val" colspan="3">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website</td>
+        </tr>
+    </table>
+
+    <h2>1. Aim &amp; Scenario Statement</h2>
+    <p><strong>Aim:</strong> To perform local version control operations for multiple project files and directories using Git by initializing a repository, tracking and committing assets, creating and managing isolated feature branches, resolving manual merge conflicts, and analyzing commit tree topologies.</p>
+    <p><strong>Scenario:</strong> A group of engineering learners is building a personal portfolio website. To collaborate securely without breaking stable code, they initialize a Git repository, commit the baseline pages, build the "Projects" showcase on an isolated feature branch (<code>feature/projects</code>), simulate concurrent conflicting navigation updates on the <code>main</code> branch, and manually resolve the resulting merge conflict.</p>
+
+    <h2>2. Technical Theory &amp; Architecture</h2>
+    <p>Git is a distributed version control system (DVCS) structured around three fundamental architectural zones:</p>
+    <ul>
+        <li><strong>Working Directory:</strong> The local sandbox where files are created, edited, and tested.</li>
+        <li><strong>Staging Area (Index):</strong> An intermediate binary cache recording intended changes prepared via <code>git add</code> before permanent commit creation.</li>
+        <li><strong>Local Repository (.git):</strong> An immutable, cryptographically verifiable Directed Acyclic Graph (DAG) storing commit snapshots indexed by SHA-1/SHA-256 object hashes.</li>
+    </ul>
+
+    <h2>3. Pre-Requisite Check &amp; Installation</h2>
+    <div class="instruction-callout">
+        <strong>Where to Work:</strong> Press <code>Win + R</code>, type <code>cmd</code>, and press <code>Enter</code> to launch Windows Command Prompt.
+    </div>
+
+    <div class="terminal-window">
+        <div class="terminal-titlebar"><span>Command Prompt - SAKEC-CYBER-PC11</span><span>&minus; &square; &times;</span></div>
+        <div class="terminal-body"><span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">where git</span>
+C:\Program Files\Git\cmd\git.exe
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">git --version</span>
+git version 2.47.1.windows.1
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">git config --global user.name "Yash Waghdhare"</span>
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">git config --global user.email "yash.waghdhare@sakec.ac.in"</span>
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">git config --global init.defaultBranch main</span></div>
+    </div>
+    <div class="caption">Figure 1: Workstation environment verification and author signature configuration on SAKEC-CYBER-PC11.</div>
+
+    <h2>4. Step-by-Step Execution Procedure &amp; Outputs</h2>
+
+    <h3>Step 4.1: Project Directory Setup &amp; Git Repository Initialization</h3>
+    <div class="instruction-callout">
+        <strong>Where to Work:</strong> Run inside Command Prompt at <code>C:\Users\SAKEC-CYBER-PC11</code>.
+    </div>
+
+    <div class="terminal-window">
+        <div class="terminal-titlebar"><span>Command Prompt - SAKEC-CYBER-PC11</span><span>&minus; &square; &times;</span></div>
+        <div class="terminal-body"><span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">cd Documents</span>
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents&gt;</span> <span class="t-cmd">mkdir portfolio-website &amp;&amp; cd portfolio-website</span>
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website&gt;</span> <span class="t-cmd">mkdir css images</span>
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website&gt;</span> <span class="t-cmd">git init</span>
+Initialized empty Git repository in C:/Users/SAKEC-CYBER-PC11/Documents/portfolio-website/.git/
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website&gt;</span> <span class="t-cmd">git status</span>
+On branch main
+No commits yet
+nothing to commit (create/copy files and use "git add" to track)</div>
+    </div>
+    <div class="caption">Figure 2: Initializing empty Git repository and creating folder tree on SAKEC-CYBER-PC11.</div>
+
+    <h3>Step 4.2: Asset Creation, Staging, and Baseline Commit</h3>
+    <div class="instruction-callout">
+        <strong>Where to Work:</strong> Stay inside <code>C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website</code>.
+    </div>
+
+    <div class="terminal-window">
+        <div class="terminal-titlebar"><span>Command Prompt - SAKEC-CYBER-PC11</span><span>&minus; &square; &times;</span></div>
+        <div class="terminal-body"><span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website&gt;</span> <span class="t-cmd">echo ^&lt;nav^&gt;^&lt;a href="index.html"^&gt;Home^&lt;/a^&gt;^&lt;/nav^&gt; &gt; index.html</span>
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website&gt;</span> <span class="t-cmd">echo ^&lt;h1^&gt;About Me - Yash Waghdhare^&lt;/h1^&gt; &gt; about.html</span>
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website&gt;</span> <span class="t-cmd">echo body { font-family: sans-serif; background: #0f172a; } &gt; css\style.css</span>
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website&gt;</span> <span class="t-cmd">git add index.html about.html css\style.css</span>
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website&gt;</span> <span class="t-cmd">git commit -m "Add initial portfolio website files"</span>
+[main (root-commit) 3f9a1b2] Add initial portfolio website files
+ 3 files changed, 3 insertions(+)
+ create mode 100644 about.html
+ create mode 100644 css/style.css
+ create mode 100644 index.html
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website&gt;</span> <span class="t-cmd">git log --oneline</span>
+3f9a1b2 (HEAD -&gt; main) Add initial portfolio website files</div>
+    </div>
+    <div class="caption">Figure 3: Staging and creating initial baseline commit on main branch.</div>
+
+    <h3>Step 4.3: Feature Branching and Parallel Divergent Development</h3>
+    <div class="instruction-callout">
+        <strong>Where to Work:</strong> Branch out to develop Projects, then return to main to make concurrent changes.
+    </div>
+
+    <div class="terminal-window">
+        <div class="terminal-titlebar"><span>Command Prompt - SAKEC-CYBER-PC11</span><span>&minus; &square; &times;</span></div>
+        <div class="terminal-body"><span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website&gt;</span> <span class="t-cmd">git switch -c feature/projects</span>
+Switched to a new branch 'feature/projects'
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website&gt;</span> <span class="t-cmd">echo ^&lt;h1^&gt;Cyber Security Projects^&lt;/h1^&gt; &gt; projects.html</span>
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website&gt;</span> <span class="t-cmd">echo ^&lt;nav^&gt;^&lt;a href="index.html"^&gt;Home^&lt;/a^&gt; ^&lt;a href="projects.html"^&gt;Projects^&lt;/a^&gt;^&lt;/nav^&gt; &gt; index.html</span>
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website&gt;</span> <span class="t-cmd">git add .</span>
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website&gt;</span> <span class="t-cmd">git commit -m "Add Projects section"</span>
+[feature/projects 7b4e8c1] Add Projects section
+ 2 files changed, 2 insertions(+), 1 deletion(-)
+ create mode 100644 projects.html
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website&gt;</span> <span class="t-cmd">git switch main</span>
+Switched to branch 'main'
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website&gt;</span> <span class="t-cmd">echo ^&lt;nav^&gt;^&lt;a href="index.html"^&gt;Home^&lt;/a^&gt; ^&lt;a href="contact.html"^&gt;Contact^&lt;/a^&gt;^&lt;/nav^&gt; &gt; index.html</span>
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website&gt;</span> <span class="t-cmd">git add index.html</span>
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website&gt;</span> <span class="t-cmd">git commit -m "Add Contact link to navigation"</span>
+[main c2d8a54] Add Contact link to navigation
+ 1 file changed, 1 insertion(+), 1 deletion(-)</div>
+    </div>
+    <div class="caption">Figure 4: Parallel branch commits creating topological divergence between main and feature/projects.</div>
+
+    <h3>Step 4.4: Merge Conflict Trigger, Marker Inspection, and Resolution</h3>
+    <div class="instruction-callout">
+        <strong>Where to Work:</strong> Attempt merge, inspect raw conflict markers using <code>type index.html</code>, and resolve navigation.
+    </div>
+
+    <div class="terminal-window">
+        <div class="terminal-titlebar"><span>Command Prompt - SAKEC-CYBER-PC11</span><span>&minus; &square; &times;</span></div>
+        <div class="terminal-body"><span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website&gt;</span> <span class="t-cmd">git merge feature/projects</span>
+Auto-merging index.html
+<span class="t-red">CONFLICT (content): Merge conflict in index.html</span>
+Automatic merge failed; fix conflicts and then commit the result.
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website&gt;</span> <span class="t-cmd">type index.html</span>
+<span class="t-red">&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</span>
+&lt;nav&gt;&lt;a href="index.html"&gt;Home&lt;/a&gt; &lt;a href="contact.html"&gt;Contact&lt;/a&gt;&lt;/nav&gt;
+<span class="t-yellow">=======</span>
+&lt;nav&gt;&lt;a href="index.html"&gt;Home&lt;/a&gt; &lt;a href="projects.html"&gt;Projects&lt;/a&gt;&lt;/nav&gt;
+<span class="t-red">&gt;&gt;&gt;&gt;&gt;&gt;&gt; feature/projects</span>
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website&gt;</span> <span class="t-cmd">echo ^&lt;nav^&gt;^&lt;a href="index.html"^&gt;Home^&lt;/a^&gt; ^&lt;a href="projects.html"^&gt;Projects^&lt;/a^&gt; ^&lt;a href="contact.html"^&gt;Contact^&lt;/a^&gt;^&lt;/nav^&gt; &gt; index.html</span>
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website&gt;</span> <span class="t-cmd">git add index.html</span>
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website&gt;</span> <span class="t-cmd">git commit -m "Merge feature/projects and resolve conflict in navigation"</span>
+[main e5f1a90] Merge feature/projects and resolve conflict in navigation
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website&gt;</span> <span class="t-cmd">git log --oneline --graph --all</span>
+*   <span class="t-cyan">e5f1a90</span> (<span class="t-green">HEAD -&gt; </span><span class="t-cyan">main</span>) Merge feature/projects and resolve conflict in navigation
+<span class="t-yellow">|\</span>
+<span class="t-yellow">|</span> * <span class="t-cyan">7b4e8c1</span> (<span class="t-yellow">feature/projects</span>) Add Projects section
+* <span class="t-yellow">|</span> <span class="t-cyan">c2d8a54</span> Add Contact link to navigation
+<span class="t-yellow">|/</span>
+* <span class="t-cyan">3f9a1b2</span> Add initial portfolio website files
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website&gt;</span> <span class="t-cmd">git branch -d feature/projects</span>
+Deleted branch feature/projects (was 7b4e8c1).</div>
+    </div>
+    <div class="caption">Figure 5: Inspecting conflict markers, staging reconciled code, and viewing topological DAG merge graph.</div>
+
+    <h2>5. State Transition &amp; Observations</h2>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Step / Action</th>
+                <th>Working Directory</th>
+                <th>Staging Area (Index)</th>
+                <th>Commit Object (HEAD)</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>1. Initial Commit</td>
+                <td>Clean (3 files)</td>
+                <td>Clean (matched)</td>
+                <td><code>3f9a1b2</code> (root on <code>main</code>)</td>
+            </tr>
+            <tr>
+                <td>2. Switch &amp; Commit Feature</td>
+                <td>Clean (4 files)</td>
+                <td>Clean (matched)</td>
+                <td><code>7b4e8c1</code> (on <code>feature/projects</code>)</td>
+            </tr>
+            <tr>
+                <td>3. Switch &amp; Commit Main</td>
+                <td>Clean (3 files)</td>
+                <td>Clean (matched)</td>
+                <td><code>c2d8a54</code> (on <code>main</code>)</td>
+            </tr>
+            <tr>
+                <td>4. Git Merge Trigger</td>
+                <td>Conflicted (markers)</td>
+                <td>Unmerged paths</td>
+                <td>Paused at <code>c2d8a54</code></td>
+            </tr>
+            <tr>
+                <td>5. Conflict Resolution</td>
+                <td>Reconciled nav</td>
+                <td>Staged (clean)</td>
+                <td><code>e5f1a90</code> (2 parent pointers)</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>6. Post-Experiment Viva Questions &amp; Answers</h2>
+    <div class="viva-q">Q1: Explain the internal object model of Git (Blobs, Trees, Commits, Annotated Tags).</div>
+    <div class="viva-a"><strong>Ans:</strong> Git stores repository contents inside a content-addressable key-value store (.git/objects). Files are stored as <strong>Blobs</strong> containing pure data without metadata. A <strong>Tree</strong> represents a directory structure, mapping blob hashes to filenames and permissions. A <strong>Commit</strong> object points to a top-level root tree, captures parent commit hashes, and records author and timestamp metadata.</div>
+
+    <div class="viva-q">Q2: How does a three-way merge differ from a fast-forward merge?</div>
+    <div class="viva-a"><strong>Ans:</strong> A <strong>Fast-Forward</strong> merge occurs when the target branch has no new commits since the branch point; Git simply advances the branch pointer forward without creating a new commit. A <strong>Three-Way Merge</strong> occurs when both branches have diverged; Git evaluates the common ancestor commit and the two branch tips to generate a new merge commit with two parent references.</div>
+
+    <div class="viva-q">Q3: Why is Git fundamental to DevSecOps pipeline integrity?</div>
+    <div class="viva-a"><strong>Ans:</strong> Git provides an immutable cryptographic audit trail of all code and configuration changes. By signing commits with GPG keys and integrating branch protection rules, teams ensure code provenance, non-repudiation, and prevent unauthorized tampering before CI/CD automated pipeline triggers run.</div>
+
+    <h2>7. Conclusion</h2>
+    <p>In this experiment, local version control operations were implemented for a personal portfolio website repository using Git on Windows 11 workstation <code>SAKEC-CYBER-PC11</code>. Repository initialization, multi-directory staging, linear history tracking, isolated feature branch management, concurrent merge conflict inspection, manual conflict resolution, and topological commit graph visualization were successfully executed. The experiment satisfies Course Outcome <strong>CO1 (BL3)</strong> and <strong>PSO2</strong>.</p>
+
+</body>
+</html>

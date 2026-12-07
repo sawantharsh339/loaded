@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yash Waghdhare | Cyber Security Portfolio</title>
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --accent: #38bdf8;
+            --accent-glow: rgba(56, 189, 248, 0.2);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --card-border: #334155;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+        }
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+        header {
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(8px);
+            position: sticky;
+            top: 0;
+            border-bottom: 1px solid var(--card-border);
+            z-index: 100;
+        }
+        nav {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+        }
+        .logo {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--accent);
+            letter-spacing: 0.5px;
+        }
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            margin-left: 1.5rem;
+            font-weight: 500;
+            transition: color 0.2s ease;
+        }
+        .nav-links a:hover {
+            color: var(--accent);
+        }
+        .hero {
+            max-width: 1000px;
+            margin: 4rem auto;
+            padding: 0 2rem;
+            text-align: center;
+        }
+        .badge {
+            display: inline-block;
+            background: var(--accent-glow);
+            color: var(--accent);
+            border: 1px solid var(--accent);
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 1.25rem;
+        }
+        h1 {
+            font-size: 2.75rem;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+        .hero p {
+            color: var(--text-secondary);
+            font-size: 1.15rem;
+            max-width: 650px;
+            margin: 0 auto 2rem;
+        }
+        .section-title {
+            max-width: 1000px;
+            margin: 3rem auto 1.5rem;
+            padding: 0 2rem;
+            font-size: 1.75rem;
+            border-left: 4px solid var(--accent);
+            padding-left: 0.75rem;
+        }
+        .grid {
+            max-width: 1000px;
+            margin: 0 auto 4rem;
+            padding: 0 2rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+        .card {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            padding: 1.5rem;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent);
+        }
+        .card h3 {
+            color: var(--text-primary);
+            margin-bottom: 0.75rem;
+        }
+        .card p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-bottom: 1rem;
+        }
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .tag {
+            background: #0f172a;
+            border: 1px solid var(--card-border);
+            color: var(--accent);
+            font-size: 0.75rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+        }
+        footer {
+            border-top: 1px solid var(--card-border);
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <nav>
+            <div class="logo">Yash Waghdhare</div>
+            <!-- Resolved navigation containing Home, Projects, and Contact -->
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="projects.html">Projects</a>
+                <a href="contact.html">Contact</a>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero">
+            <span class="badge">SAKEC Cyber Security '28</span>
+            <h1>Engineering Resilient & Secure Systems</h1>
+            <p>Third Year B.Tech Cyber Security Engineering student at Shah & Anchor Kutchhi Engineering College (SAKEC), specializing in DevSecOps pipelines, automated vulnerability scanning, and secure systems architecture.</p>
+        </section>
+
+        <h2 class="section-title">Security & DevOps Projects</h2>
+        <div class="grid">
+            <article class="card">
+                <h3>Automated DevSecOps Pipeline</h3>
+                <p>Configured Jenkins pipelines integrated with Git webhooks, SonarQube static code analysis, and Snyk dependency security checking.</p>
+                <div class="tags">
+                    <span class="tag">Git</span>
+                    <span class="tag">Jenkins</span>
+                    <span class="tag">SonarQube</span>
+                    <span class="tag">Snyk</span>
+                </div>
+            </article>
+
+            <article class="card">
+                <h3>Container Vulnerability Scanner</h3>
+                <p>Automated Docker container security assessments using Trivy, scanning multi-stage Docker builds to identify critical CVEs before deployment.</p>
+                <div class="tags">
+                    <span class="tag">Docker</span>
+                    <span class="tag">Trivy</span>
+                    <span class="tag">Linux</span>
+                </div>
+            </article>
+
+            <article class="card">
+                <h3>Infrastructure as Code Auditing</h3>
+                <p>Developed modular Terraform scripts for cloud infrastructure on AWS/GCP with automated compliance checks and least-privilege IAM policies.</p>
+                <div class="tags">
+                    <span class="tag">Terraform</span>
+                    <span class="tag">AWS</span>
+                    <span class="tag">Ansible</span>
+                </div>
+            </article>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Yash Waghdhare &bull; SAKEC Cyber Security PC11 &bull; DevSecOps Lab Exp 1</p>
+    </footer>
+
+</body>
+</html>

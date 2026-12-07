@@ -1,0 +1,267 @@
+================================================================================
+  SHAH & ANCHOR KUTCHHI ENGINEERING COLLEGE (SAKEC), CHEMBUR, MUMBAI
+  DEPARTMENT OF CYBER SECURITY | ACADEMIC YEAR: 2026-2027
+  T.Y. B.TECH (SEMESTER V, BATCH 2024-2028) - DEVSECOPS LAB (CSLOR2VS301)
+  
+  STUDENT NAME  : Yash Waghdhare
+  WORKSTATION   : SAKEC-CYBER-PC11
+  BASE FOLDER   : C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp1
+  EXPERIMENT 01 : GIT VERSION CONTROL & BRANCHING WORKFLOW
+================================================================================
+
+--------------------------------------------------------------------------------
+HOW AND WHERE TO WORK (EASY BEGINNER GUIDE)
+--------------------------------------------------------------------------------
+1. WHERE DO I TYPE / PASTE?
+   - Work in Windows Command Prompt (cmd.exe) or Windows Terminal.
+   - To open Command Prompt:
+       a) Press the keyboard shortcut: [Windows Key] + [R]
+       b) A small "Run" dialog box appears in the bottom left.
+       c) Type: cmd
+       d) Press Enter (or click OK).
+       e) A black terminal window opens.
+
+2. HOW DO I COPY AND PASTE INTO COMMAND PROMPT?
+   - Select and copy the command text from this file (Ctrl + C).
+   - Click inside the black Command Prompt window.
+   - Right-click your mouse OR press (Ctrl + V) to paste.
+   - Press Enter on your keyboard to run the command.
+
+3. IMPORTANT ADVICE:
+   - Run the commands one step at a time in the exact order shown below.
+   - Check the directory path shown at each prompt before pasting.
+   - Do NOT edit or add special characters; the commands are ready to paste.
+
+================================================================================
+STEP 00: CHECK IF GIT IS INSTALLED (IF NOT, INSTALL IT)
+================================================================================
+[WHERE TO WORK]: Inside any Command Prompt window.
+
+[WHAT THIS DOES]: Checks if Git is already available on your workstation PC.
+
+[COMMAND TO PASTE]:
+where git
+git --version
+
+[WHAT YOU SHOULD SEE IF ALREADY INSTALLED]:
+C:\Program Files\Git\cmd\git.exe
+git version 2.47.1.windows.1
+
+--------------------------------------------------------------------------------
+[IF NOT INSTALLED - PERFORM THESE 4 QUICK INSTALL STEPS]:
+--------------------------------------------------------------------------------
+Step 0.1: Open Google Chrome or Microsoft Edge and open the download page:
+          https://git-scm.com/download/win
+Step 0.2: Click "Click here to download" for the 64-bit Git for Windows Setup.
+Step 0.3: Run the downloaded .exe installer (e.g., Git-2.47.1-64-bit.exe).
+          - Click "Next" on the Welcome and Destination screens.
+          - Under "Adjusting your PATH environment", choose:
+            "Git from the command line and also from 3rd-party software" (Recommended).
+          - Keep default settings for all other screens and click "Install".
+Step 0.4: Close your current Command Prompt window and open a fresh one.
+          Run `git --version` again to confirm installation succeeds.
+
+================================================================================
+STEP 01: NAVIGATE TO LAB FOLDER & CREATE PROJECT DIRECTORIES
+================================================================================
+[WHERE TO WORK]: Command Prompt window.
+[CURRENT FOLDER]: C:\Users\SAKEC-CYBER-PC11
+
+[WHAT THIS DOES]: Navigates to Documents, creates your lab folder, creates the
+portfolio-website directory, and sets up asset subfolders.
+
+[COMMANDS TO PASTE]:
+cd C:\Users\SAKEC-CYBER-PC11\Documents
+mkdir DevSecOps_Lab_Exp1
+cd DevSecOps_Lab_Exp1
+mkdir portfolio-website
+cd portfolio-website
+mkdir css images
+
+[CONFIRMATION]:
+Your Command Prompt should now display:
+C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp1\portfolio-website>
+
+================================================================================
+STEP 02: CONFIGURE YOUR GIT AUTHOR IDENTITY
+================================================================================
+[WHERE TO WORK]: Inside portfolio-website folder.
+
+[WHAT THIS DOES]: Links your student name and SAKEC email to all future commits.
+
+[COMMANDS TO PASTE]:
+git config --global user.name "Yash Waghdhare"
+git config --global user.email "yash.waghdhare@sakec.ac.in"
+git config --list
+
+[WHAT YOU SHOULD SEE]:
+user.name=Yash Waghdhare
+user.email=yash.waghdhare@sakec.ac.in
+
+================================================================================
+STEP 03: INITIALIZE LOCAL REPOSITORY & SET DEFAULT BRANCH TO MAIN
+================================================================================
+[WHERE TO WORK]: Inside portfolio-website folder.
+
+[WHAT THIS DOES]: Creates the hidden .git metadata folder and renames master to main.
+
+[COMMANDS TO PASTE]:
+git init
+git branch -M main
+git status
+
+[WHAT YOU SHOULD SEE]:
+Initialized empty Git repository in C:/Users/SAKEC-CYBER-PC11/Documents/DevSecOps_Lab_Exp1/portfolio-website/.git/
+On branch main
+No commits yet
+nothing to commit (create/copy files and use "git add" to track)
+
+================================================================================
+STEP 04: CREATE BASE WEBSITE ASSETS & RECORD FIRST COMMIT
+================================================================================
+[WHERE TO WORK]: Inside portfolio-website folder.
+
+[WHAT THIS DOES]: Automatically creates index.html, about.html, and css/style.css,
+stages them in the Git Index, and saves your baseline commit.
+
+[COMMAND 4.1 - Create index.html]:
+echo ^<!DOCTYPE html^>^<html lang="en"^>^<head^>^<meta charset="UTF-8"^>^<title^>Portfolio^</title^>^<link rel="stylesheet" href="css/style.css"^>^</head^>^<body^>^<header^>^<nav^>^<a href="index.html"^>Home^</a^>^</nav^>^</header^>^<main^>^<h1^>Welcome to My Portfolio^</h1^>^</main^>^</body^>^</html^> > index.html
+
+[COMMAND 4.2 - Create about.html]:
+echo ^<!DOCTYPE html^>^<html lang="en"^>^<head^>^<meta charset="UTF-8"^>^<title^>About Me^</title^>^</head^>^<body^>^<h1^>About Yash Waghdhare^</h1^>^<p^>Cyber Security Engineering Student at SAKEC.^</p^>^</body^>^</html^> > about.html
+
+[COMMAND 4.3 - Create css/style.css]:
+echo body { font-family: Arial, sans-serif; margin: 20px; } nav a { margin-right: 15px; } > css\style.css
+
+[COMMAND 4.4 - Stage and Commit]:
+git status
+git add index.html about.html css/style.css
+git commit -m "feat: initialize personal portfolio structure and base assets"
+git log --oneline
+
+[WHAT YOU SHOULD SEE]:
+[main (root-commit) 8fa12b9] feat: initialize personal portfolio structure and base assets
+3 files changed, 25 insertions(+)
+8fa12b9 (HEAD -> main) feat: initialize personal portfolio structure and base assets
+
+================================================================================
+STEP 05: CREATE FEATURE BRANCH & COMMIT PROJECTS SECTION
+================================================================================
+[WHERE TO WORK]: Inside portfolio-website folder.
+
+[WHAT THIS DOES]: Creates an isolated workspace branch named 'feature/projects',
+creates projects.html, and adds the Projects link to the navigation bar.
+
+[COMMAND 5.1 - Create and switch to new branch]:
+git switch -c feature/projects
+git branch
+
+[COMMAND 5.2 - Create projects.html on feature branch]:
+echo ^<!DOCTYPE html^>^<html lang="en"^>^<head^>^<meta charset="UTF-8"^>^<title^>Projects^</title^>^</head^>^<body^>^<h1^>Security Projects^</h1^>^<ul^>^<li^>Automated DevSecOps Pipeline^</li^>^<li^>Threat Model Architecture^</li^>^</ul^>^</body^>^</html^> > projects.html
+
+[COMMAND 5.3 - Update navigation in index.html to add Projects link]:
+echo ^<!DOCTYPE html^>^<html lang="en"^>^<head^>^<meta charset="UTF-8"^>^<title^>Portfolio^</title^>^<link rel="stylesheet" href="css/style.css"^>^</head^>^<body^>^<header^>^<nav^>^<a href="index.html"^>Home^</a^> ^<a href="projects.html"^>Projects^</a^>^</nav^>^</header^>^<main^>^<h1^>Welcome to My Portfolio^</h1^>^</main^>^</body^>^</html^> > index.html
+
+[COMMAND 5.4 - Review changes, stage, and commit on feature branch]:
+git status
+git diff index.html
+git add .
+git commit -m "feat(projects): add projects section and update navigation"
+git log --oneline
+
+[WHAT YOU SHOULD SEE]:
+[feature/projects c4d710e] feat(projects): add projects section and update navigation
+2 files changed, 18 insertions(+), 1 deletion(-)
+
+================================================================================
+STEP 06: SWITCH BACK TO MAIN & MAKE CONCURRENT CONFLICTING EDIT
+================================================================================
+[WHERE TO WORK]: Inside portfolio-website folder.
+
+[WHAT THIS DOES]: Switches back to main and changes the exact same line in
+index.html to add a Contact link instead. This simulates a teammate working
+in parallel.
+
+[COMMAND 6.1 - Switch back to main branch]:
+git switch main
+git branch
+
+[COMMAND 6.2 - Modify same navigation line in index.html for Contact]:
+echo ^<!DOCTYPE html^>^<html lang="en"^>^<head^>^<meta charset="UTF-8"^>^<title^>Portfolio^</title^>^<link rel="stylesheet" href="css/style.css"^>^</head^>^<body^>^<header^>^<nav^>^<a href="index.html"^>Home^</a^> ^<a href="contact.html"^>Contact^</a^>^</nav^>^</header^>^<main^>^<h1^>Welcome to My Portfolio^</h1^>^</main^>^</body^>^</html^> > index.html
+
+[COMMAND 6.3 - Stage and commit on main branch]:
+git add index.html
+git commit -m "feat(nav): add contact link to navigation"
+
+[COMMAND 6.4 - Inspect the diverged branch graph]:
+git log --oneline --graph --all
+
+[WHAT YOU SHOULD SEE]:
+A branched tree with 2 separate commits stemming from the initial commit.
+
+================================================================================
+STEP 07: MERGE FEATURE BRANCH & OBSERVE THE MERGE CONFLICT
+================================================================================
+[WHERE TO WORK]: Inside portfolio-website folder on branch 'main'.
+
+[WHAT THIS DOES]: Attempts to merge feature/projects into main. Because both
+branches edited the exact same line, Git flags an intentional merge conflict.
+
+[COMMANDS TO PASTE]:
+git merge feature/projects
+git status
+type index.html
+
+[WHAT YOU SHOULD SEE]:
+Auto-merging index.html
+CONFLICT (content): Merge conflict in index.html
+Automatic merge failed; fix conflicts and then commit the result.
+Unmerged paths:
+  both modified:   index.html
+
+In index.html you will see Git conflict markers:
+<<<<<<< HEAD
+<nav><a href="index.html">Home</a> <a href="contact.html">Contact</a></nav>
+=======
+<nav><a href="index.html">Home</a> <a href="projects.html">Projects</a></nav>
+>>>>>>> feature/projects
+
+================================================================================
+STEP 08: RESOLVE CONFLICT, COMMIT MERGE & PRUNE FEATURE BRANCH
+================================================================================
+[WHERE TO WORK]: Inside portfolio-website folder.
+
+[WHAT THIS DOES]: Reconciles index.html to include BOTH links, removes the conflict
+markers, stages the fixed file, commits the merge, and deletes the feature branch.
+
+[COMMAND 8.1 - Overwrite index.html with clean resolved code]:
+echo ^<!DOCTYPE html^>^<html lang="en"^>^<head^>^<meta charset="UTF-8"^>^<title^>Portfolio^</title^>^<link rel="stylesheet" href="css/style.css"^>^</head^>^<body^>^<header^>^<nav^>^<a href="index.html"^>Home^</a^> ^<a href="projects.html"^>Projects^</a^> ^<a href="contact.html"^>Contact^</a^>^</nav^>^</header^>^<main^>^<h1^>Welcome to My Portfolio^</h1^>^</main^>^</body^>^</html^> > index.html
+
+[COMMAND 8.2 - Verify markers are gone]:
+type index.html
+
+[COMMAND 8.3 - Stage resolved index.html]:
+git add index.html
+git status
+
+[COMMAND 8.4 - Commit the resolved merge]:
+git commit -m "merge: resolve navigation conflict between main and feature/projects"
+
+[COMMAND 8.5 - Delete the merged feature branch]:
+git branch -d feature/projects
+
+[COMMAND 8.6 - View final repository history graph]:
+git log --oneline --graph --all
+git branch -a
+
+[WHAT YOU SHOULD SEE]:
+*   7d11f5a (HEAD -> main) merge: resolve navigation conflict between main and feature/projects
+|\
+| * c4d710e feat(projects): add projects section and update navigation
+* | e39b02a feat(nav): add contact link to navigation
+|/
+* 8fa12b9 feat: initialize personal portfolio structure and base assets
+
+================================================================================
+                   EXPERIMENT 01 EXECUTION SUCCESSFULLY COMPLETED
+================================================================================
