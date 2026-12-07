@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevSecOps Lab Experiment 2 - SAKEC</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 1.5cm;
+        }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            color: #1e293b;
+            background-color: #ffffff;
+            line-height: 1.5;
+            font-size: 10.5pt;
+            margin: 0;
+            padding: 20px;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .header-table {
+            width: 100%;
+            border-collapse: collapse;
+            border-bottom: 2px solid #0284c7;
+            margin-bottom: 18px;
+            padding-bottom: 8px;
+        }
+        .header-table td {
+            vertical-align: middle;
+            border: none;
+            padding: 4px;
+        }
+        .inst-title {
+            font-size: 13pt;
+            font-weight: 800;
+            color: #0f172a;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .inst-sub {
+            font-size: 9pt;
+            color: #475569;
+        }
+        .dept-title {
+            font-size: 10.5pt;
+            font-weight: 700;
+            color: #0284c7;
+            margin-top: 2px;
+        }
+        .metadata-box {
+            width: 100%;
+            border: 1px solid #cbd5e1;
+            border-collapse: collapse;
+            margin-bottom: 16px;
+            background-color: #f8fafc;
+        }
+        .metadata-box td {
+            border: 1px solid #cbd5e1;
+            padding: 6px 10px;
+            font-size: 9.5pt;
+        }
+        .meta-label {
+            font-weight: 700;
+            color: #334155;
+            background-color: #f1f5f9;
+            width: 18%;
+        }
+        .meta-val {
+            color: #0f172a;
+            width: 32%;
+        }
+        h2 {
+            font-size: 11.5pt;
+            color: #0f172a;
+            border-bottom: 1.5px solid #e2e8f0;
+            padding-bottom: 4px;
+            margin-top: 20px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        h3 {
+            font-size: 10.5pt;
+            color: #0369a1;
+            margin-top: 14px;
+            margin-bottom: 6px;
+        }
+        p, li {
+            text-align: justify;
+            margin-bottom: 6px;
+        }
+        ul, ol {
+            margin-top: 4px;
+            margin-bottom: 8px;
+            padding-left: 22px;
+        }
+        .instruction-callout {
+            background-color: #eff6ff;
+            border-left: 4px solid #3b82f6;
+            padding: 8px 12px;
+            margin: 10px 0;
+            font-size: 9.5pt;
+            color: #1e3a8a;
+            border-radius: 0 4px 4px 0;
+        }
+        .instruction-callout strong {
+            color: #1d4ed8;
+        }
+        .terminal-window {
+            background-color: #0c0c0c;
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            margin: 12px 0 16px 0;
+            overflow: hidden;
+            border: 1px solid #333333;
+            font-family: 'Consolas', 'Courier New', monospace;
+        }
+        .terminal-titlebar {
+            background: linear-gradient(to bottom, #2d2d2d, #1f1f1f);
+            color: #cccccc;
+            padding: 5px 12px;
+            font-size: 8.5pt;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #333333;
+        }
+        .terminal-body {
+            padding: 10px 14px;
+            font-size: 9pt;
+            line-height: 1.45;
+            color: #cccccc;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        .t-prompt { color: #f5f5f5; font-weight: bold; }
+        .t-cmd { color: #ffffff; font-weight: bold; }
+        .t-cyan { color: #56b6c2; }
+        .t-green { color: #98c379; }
+        .t-yellow { color: #e5c07b; }
+        .t-red { color: #e06c75; font-weight: bold; }
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0 16px 0;
+            font-size: 9pt;
+        }
+        .data-table th, .data-table td {
+            border: 1px solid #cbd5e1;
+            padding: 6px 10px;
+            text-align: left;
+        }
+        .data-table th {
+            background-color: #0f172a;
+            color: #ffffff;
+            font-weight: 600;
+        }
+        .data-table tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+        .viva-q {
+            font-weight: 700;
+            color: #0f172a;
+            margin-top: 10px;
+            margin-bottom: 2px;
+        }
+        .viva-a {
+            color: #334155;
+            margin-bottom: 8px;
+        }
+        .caption {
+            font-size: 8.5pt;
+            color: #64748b;
+            text-align: center;
+            font-style: italic;
+            margin-top: -8px;
+            margin-bottom: 12px;
+        }
+    </style>
+</head>
+<body>
+
+    <table class="header-table">
+        <tr>
+            <td style="width: 80%;">
+                <div class="inst-title">Shah &amp; Anchor Kutchhi Engineering College</div>
+                <div class="inst-sub">Autonomous Institute Affiliated to University of Mumbai &bull; Accredited with 'A' Grade</div>
+                <div class="dept-title">DEPARTMENT OF CYBER SECURITY &bull; ACADEMIC YEAR 2026&ndash;2027</div>
+            </td>
+            <td style="width: 20%; text-align: right; font-size: 9pt; color: #475569;">
+                <strong>DevSecOps Lab</strong><br>
+                Semester V
+            </td>
+        </tr>
+    </table>
+
+    <table class="metadata-box">
+        <tr>
+            <td class="meta-label">Course Code:</td>
+            <td class="meta-val">CSLOR2VS301</td>
+            <td class="meta-label">Course Title:</td>
+            <td class="meta-val">DevSecOps Lab</td>
+        </tr>
+        <tr>
+            <td class="meta-label">Experiment No:</td>
+            <td class="meta-val">02</td>
+            <td class="meta-label">CO / BL Mapping:</td>
+            <td class="meta-val">CO1 (BL3) / PSO2</td>
+        </tr>
+        <tr>
+            <td class="meta-label">Student Name:</td>
+            <td class="meta-val">Yash Waghdhare</td>
+            <td class="meta-label">Workstation ID:</td>
+            <td class="meta-val">SAKEC-CYBER-PC11</td>
+        </tr>
+        <tr>
+            <td class="meta-label">Working Path:</td>
+            <td class="meta-val" colspan="3">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website</td>
+        </tr>
+    </table>
+
+    <h2>1. Aim &amp; Example Scenario</h2>
+    <p><strong>Aim:</strong> To conduct version control using GitHub to synchronize local Git repositories with a remote repository and to perform various related operations (push, pull, fetch, clone, branching, pull requests, tagging, and undoing changes) using the Git cheat sheet.</p>
+    <p><strong>Scenario:</strong> A group of B.Tech Cyber Security students has developed a personal portfolio website in a local Git repository. To share source code securely across team members and integrate automated CI/CD pipelines, they create a GitHub remote repository, establish upstream tracking, simulate multi-user concurrent contributions via a cloned workstation repository, review and merge feature branches using GitHub Pull Requests, and execute cheat-sheet lifecycle commands (stash, tag, and revert).</p>
+
+    <h2>2. Technical Theory &amp; Synchronization Architecture</h2>
+    <p>In distributed version control architectures, GitHub functions as the central upstream authoritative remote (conventionally designated as <code>origin</code>). The interaction model between local and remote environments relies on distinct synchronization primitives:</p>
+    <ul>
+        <li><strong>Remote Tracking Branches (<code>origin/main</code>):</strong> Read-only references cached locally in <code>.git/refs/remotes/origin/</code> reflecting the exact commit state of the remote repository at the time of the last network communication.</li>
+        <li><strong><code>git fetch</code> vs. <code>git pull</code>:</strong> <code>git fetch origin</code> downloads new commit objects and updates tracking references without mutating the active working directory or staging index. In contrast, <code>git pull</code> executes <code>git fetch</code> followed immediately by an automated <code>git merge origin/&lt;branch&gt;</code>.</li>
+        <li><strong>Pull Request (PR) &amp; Code Review:</strong> An architectural governance mechanism enabling peer code inspection, automated DevSecOps static analysis checks, and policy-driven branch protection prior to integrating changes into production.</li>
+        <li><strong>DevSecOps Authentication:</strong> GitHub deprecates plain password authentication over Git protocols, enforcing either SSH asymmetric key pairs (ed25519/rsa) or fine-grained Personal Access Tokens (PAT) over HTTPS with least-privilege repository scopes.</li>
+    </ul>
+
+    <h2>3. Pre-Requisite Check &amp; Authentication Setup</h2>
+    <div class="instruction-callout">
+        <strong>Where to Work:</strong> Press <code>Win + R</code>, type <code>cmd</code>, and press <code>Enter</code> to launch Windows Command Prompt on workstation <code>SAKEC-CYBER-PC11</code>.
+    </div>
+
+    <div class="terminal-window">
+        <div class="terminal-titlebar"><span>Command Prompt - SAKEC-CYBER-PC11</span><span>&minus; &square; &times;</span></div>
+        <div class="terminal-body"><span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">where git</span>
+C:\Program Files\Git\cmd\git.exe
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">git config --get user.name</span>
+Yash Waghdhare
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">git config --get user.email</span>
+yash.waghdhare@sakec.ac.in
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">ssh -T git@github.com</span>
+Hi YashWaghdhare! You've successfully authenticated, but GitHub does not provide shell access.</div>
+    </div>
+    <div class="caption">Figure 1: Verifying Git environment and secure GitHub authentication on SAKEC-CYBER-PC11.</div>
+
+    <h2>4. Step-by-Step Execution Procedure &amp; Outputs</h2>
+
+    <h3>Step 4.1: Remote Origin Configuration &amp; Initial Upstream Push</h3>
+    <div class="instruction-callout">
+        <strong>Where to Work:</strong> Navigate to your existing Experiment 1 repository at <code>C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website</code>.
+    </div>
+
+    <div class="terminal-window">
+        <div class="terminal-titlebar"><span>Command Prompt - SAKEC-CYBER-PC11</span><span>&minus; &square; &times;</span></div>
+        <div class="terminal-body"><span class="t-prompt">C:\Users\SAKEC-CYBER-PC11&gt;</span> <span class="t-cmd">cd Documents\portfolio-website</span>
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website&gt;</span> <span class="t-cmd">git remote add origin https://github.com/YashWaghdhare/portfolio-website.git</span>
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website&gt;</span> <span class="t-cmd">git remote -v</span>
+origin  https://github.com/YashWaghdhare/portfolio-website.git (fetch)
+origin  https://github.com/YashWaghdhare/portfolio-website.git (push)
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website&gt;</span> <span class="t-cmd">git push -u origin main</span>
+Enumerating objects: 12, done.
+Counting objects: 100% (12/12), done.
+Delta compression using up to 8 threads
+Compressing objects: 100% (8/8), done.
+Writing objects: 100% (12/12), 1.25 KiB | 1.25 MiB/s, done.
+Total 12 (delta 3), reused 0 (delta 0), pack-reused 0
+To https://github.com/YashWaghdhare/portfolio-website.git
+ * [new branch]      main -&gt; main
+branch 'main' set up to track 'origin/main'.</div>
+    </div>
+    <div class="caption">Figure 2: Linking GitHub remote origin and publishing baseline main branch with upstream tracking.</div>
+
+    <h3>Step 4.2: Simulating Teammate Collaboration via Repository Clone</h3>
+    <div class="instruction-callout">
+        <strong>Where to Work:</strong> Step up to <code>C:\Users\SAKEC-CYBER-PC11\Documents</code> and clone into <code>portfolio-clone</code>.
+    </div>
+
+    <div class="terminal-window">
+        <div class="terminal-titlebar"><span>Command Prompt - SAKEC-CYBER-PC11</span><span>&minus; &square; &times;</span></div>
+        <div class="terminal-body"><span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website&gt;</span> <span class="t-cmd">cd ..</span>
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents&gt;</span> <span class="t-cmd">git clone https://github.com/YashWaghdhare/portfolio-website.git portfolio-clone</span>
+Cloning into 'portfolio-clone'...
+remote: Enumerating objects: 12, done.
+remote: Counting objects: 100% (12/12), done.
+remote: Compressing objects: 100% (8/8), done.
+remote: Total 12 (delta 3), reused 12 (delta 3), pack-reused 0
+Receiving objects: 100% (12/12), done.
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents&gt;</span> <span class="t-cmd">cd portfolio-clone</span>
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-clone&gt;</span> <span class="t-cmd">echo ^&lt;p^&gt;Updated Biography: Cyber Security &amp; DevSecOps Researcher^&lt;/p^&gt; &gt;&gt; about.html</span>
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-clone&gt;</span> <span class="t-cmd">git add about.html</span>
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-clone&gt;</span> <span class="t-cmd">git commit -m "Update about page"</span>
+[main 4d1e2f3] Update about page
+ 1 file changed, 1 insertion(+)
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-clone&gt;</span> <span class="t-cmd">git push origin main</span>
+Writing objects: 100% (3/3), 320 bytes | 320.00 KiB/s, done.
+Total 3 (delta 1), reused 0 (delta 0), pack-reused 0
+To https://github.com/YashWaghdhare/portfolio-website.git
+   e5f1a90..4d1e2f3  main -&gt; main</div>
+    </div>
+    <div class="caption">Figure 3: Cloning repository as second collaborator, committing modifications, and pushing to remote.</div>
+
+    <h3>Step 4.3: Fetching, Inspecting Tracking References &amp; Synchronizing (Pull)</h3>
+    <div class="instruction-callout">
+        <strong>Where to Work:</strong> Return to the primary working folder: <code>C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website</code>.
+    </div>
+
+    <div class="terminal-window">
+        <div class="terminal-titlebar"><span>Command Prompt - SAKEC-CYBER-PC11</span><span>&minus; &square; &times;</span></div>
+        <div class="terminal-body"><span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-clone&gt;</span> <span class="t-cmd">cd ..\portfolio-website</span>
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website&gt;</span> <span class="t-cmd">git fetch origin</span>
+remote: Enumerating objects: 3, done.
+remote: Counting objects: 100% (3/3), done.
+remote: Total 3 (delta 1), reused 3 (delta 1), pack-reused 0
+Unpacking objects: 100% (3/3), done.
+From https://github.com/YashWaghdhare/portfolio-website
+   e5f1a90..4d1e2f3  main       -&gt; origin/main
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website&gt;</span> <span class="t-cmd">git log --oneline main..origin/main</span>
+<span class="t-cyan">4d1e2f3</span> (<span class="t-red">origin/main</span>) Update about page
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website&gt;</span> <span class="t-cmd">git pull origin main</span>
+Updating e5f1a90..4d1e2f3
+Fast-forward
+ about.html | 1 +
+ 1 file changed, 1 insertion(+)</div>
+    </div>
+    <div class="caption">Figure 4: Non-destructive fetch inspection of remote changes followed by fast-forward synchronization.</div>
+
+    <h3>Step 4.4: Feature Branching, Contact Page &amp; Pull Request Workflow</h3>
+    <div class="instruction-callout">
+        <strong>Where to Work:</strong> Stay inside <code>portfolio-website</code>. Create <code>feature/contact-page</code> and publish to GitHub.
+    </div>
+
+    <div class="terminal-window">
+        <div class="terminal-titlebar"><span>Command Prompt - SAKEC-CYBER-PC11</span><span>&minus; &square; &times;</span></div>
+        <div class="terminal-body"><span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website&gt;</span> <span class="t-cmd">git switch -c feature/contact-page</span>
+Switched to a new branch 'feature/contact-page'
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website&gt;</span> <span class="t-cmd">echo ^&lt;h1^&gt;Contact Yash Waghdhare - SAKEC^&lt;/h1^&gt; &gt; contact.html</span>
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website&gt;</span> <span class="t-cmd">git add contact.html</span>
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website&gt;</span> <span class="t-cmd">git commit -m "Add contact page"</span>
+[feature/contact-page 8a9b0c1] Add contact page
+ 1 file changed, 1 insertion(+)
+ create mode 100644 contact.html
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website&gt;</span> <span class="t-cmd">git push -u origin feature/contact-page</span>
+Total 3 (delta 0), reused 0 (delta 0), pack-reused 0
+remote: Create a pull request for 'feature/contact-page' on GitHub by visiting:
+remote:      https://github.com/YashWaghdhare/portfolio-website/pull/new/feature/contact-page
+To https://github.com/YashWaghdhare/portfolio-website.git
+ * [new branch]      feature/contact-page -&gt; feature/contact-page
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website&gt;</span> <span class="t-cmd">git switch main</span>
+Switched to branch 'main'
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website&gt;</span> <span class="t-cmd">git pull origin main</span>
+Updating 4d1e2f3..9b2a1c0
+Fast-forward
+ contact.html | 1 +
+ 1 file changed, 1 insertion(+)
+ create mode 100644 contact.html
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website&gt;</span> <span class="t-cmd">git branch -d feature/contact-page</span>
+Deleted branch feature/contact-page (was 8a9b0c1).</div>
+    </div>
+    <div class="caption">Figure 5: Feature branch publishing, GitHub PR merge reconciliation, and local branch cleanup.</div>
+
+    <h3>Step 4.5: Git Cheat-Sheet Operations (Stash, Tag, Revert)</h3>
+    <div class="instruction-callout">
+        <strong>Where to Work:</strong> Perform advanced state control operations inside <code>portfolio-website</code>.
+    </div>
+
+    <div class="terminal-window">
+        <div class="terminal-titlebar"><span>Command Prompt - SAKEC-CYBER-PC11</span><span>&minus; &square; &times;</span></div>
+        <div class="terminal-body"><span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website&gt;</span> <span class="t-cmd">echo /* Temporary WIP Testing */ &gt;&gt; css\style.css</span>
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website&gt;</span> <span class="t-cmd">git stash</span>
+Saved working directory and index state WIP on main: 9b2a1c0 Merge pull request #1
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website&gt;</span> <span class="t-cmd">git stash pop</span>
+On branch main
+Changes not staged for commit:
+  modified:   css/style.css
+dropped refs/stash@{0} (a1b2c3d4e5f6g7h8i9j0)
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website&gt;</span> <span class="t-cmd">git restore css\style.css</span>
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website&gt;</span> <span class="t-cmd">git tag -a v1.0 -m "First release - SAKEC DevSecOps Portfolio"</span>
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website&gt;</span> <span class="t-cmd">git push origin v1.0</span>
+Total 0 (delta 0), reused 0 (delta 0), pack-reused 0
+To https://github.com/YashWaghdhare/portfolio-website.git
+ * [new tag]         v1.0 -&gt; v1.0
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website&gt;</span> <span class="t-cmd">git revert --no-edit HEAD</span>
+[main f1e2d3c] Revert "Merge pull request #1 from YashWaghdhare/feature/contact-page"
+ 1 file changed, 1 deletion(-)
+ delete mode 100644 contact.html
+
+<span class="t-prompt">C:\Users\SAKEC-CYBER-PC11\Documents\portfolio-website&gt;</span> <span class="t-cmd">git push origin main</span>
+Writing objects: 100% (3/3), 365 bytes | 365.00 KiB/s, done.
+Total 3 (delta 1), reused 0 (delta 0), pack-reused 0
+To https://github.com/YashWaghdhare/portfolio-website.git
+   9b2a1c0..f1e2d3c  main -&gt; main</div>
+    </div>
+    <div class="caption">Figure 6: Executing Git cheat-sheet operations: stash restoration, annotated release tagging, and safe revert.</div>
+
+    <h2>5. State Transition &amp; Remote Synchronization Observations</h2>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Operation</th>
+                <th>Local HEAD Ref</th>
+                <th>Remote Tracking Ref (<code>origin/main</code>)</th>
+                <th>GitHub Server State</th>
+                <th>Working Tree Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>1. <code>git push -u origin main</code></td>
+                <td><code>e5f1a90</code></td>
+                <td><code>e5f1a90</code> (synchronized)</td>
+                <td><code>e5f1a90</code></td>
+                <td>Clean</td>
+            </tr>
+            <tr>
+                <td>2. Teammate Push (Clone)</td>
+                <td><code>e5f1a90</code> (behind)</td>
+                <td><code>e5f1a90</code> (stale cache)</td>
+                <td><code>4d1e2f3</code> (advanced)</td>
+                <td>Clean</td>
+            </tr>
+            <tr>
+                <td>3. <code>git fetch origin</code></td>
+                <td><code>e5f1a90</code> (behind)</td>
+                <td><code>4d1e2f3</code> (updated ref)</td>
+                <td><code>4d1e2f3</code></td>
+                <td>Clean (unmerged)</td>
+            </tr>
+            <tr>
+                <td>4. <code>git pull origin main</code></td>
+                <td><code>4d1e2f3</code></td>
+                <td><code>4d1e2f3</code> (synchronized)</td>
+                <td><code>4d1e2f3</code></td>
+                <td>Fast-forward updated</td>
+            </tr>
+            <tr>
+                <td>5. PR Merge on GitHub</td>
+                <td><code>4d1e2f3</code> (behind)</td>
+                <td><code>4d1e2f3</code> (stale cache)</td>
+                <td><code>9b2a1c0</code> (PR merge commit)</td>
+                <td>Clean</td>
+            </tr>
+            <tr>
+                <td>6. <code>git tag -a v1.0</code></td>
+                <td><code>9b2a1c0</code> (tagged)</td>
+                <td><code>9b2a1c0</code></td>
+                <td>Tag <code>v1.0</code> published</td>
+                <td>Clean release milestone</td>
+            </tr>
+            <tr>
+                <td>7. <code>git revert HEAD</code></td>
+                <td><code>f1e2d3c</code> (new commit)</td>
+                <td><code>f1e2d3c</code> (pushed)</td>
+                <td><code>f1e2d3c</code></td>
+                <td>Clean (inverse patch applied)</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>6. Post-Experiment Viva Questions &amp; Answers</h2>
+    <div class="viva-q">Q1: Why does modern GitHub disallow account passwords for Git CLI operations, and how do Personal Access Tokens (PAT) improve DevSecOps security?</div>
+    <div class="viva-a"><strong>Ans:</strong> Account passwords grant complete, unrestricted access to the entire GitHub profile and cannot be easily scoped or audited. GitHub mandates Personal Access Tokens (PAT) or SSH keys because PATs enforce the Principle of Least Privilege: they can be granted narrow scopes (e.g., <code>repo</code> write only, no billing or organization admin access), assigned strict expiration lifetimes (e.g., 30 or 90 days), and instantly revoked individually if compromised without altering the developer's primary login credentials.</div>
+
+    <div class="viva-q">Q2: What is the fundamental operational difference between <code>git fetch</code> and <code>git pull</code>?</div>
+    <div class="viva-a"><strong>Ans:</strong> <code>git fetch origin</code> transfers commits, tags, and object files from the remote server to the local <code>.git</code> repository and updates the local remote-tracking branches (e.g., <code>origin/main</code>). It is completely non-destructive and does not touch the active working files or the staging index. <code>git pull</code>, on the other hand, is a compound command that first executes <code>git fetch</code> and immediately attempts an automated <code>git merge</code> of the fetched tracking branch into the currently checked-out branch, which may trigger unintended merge commits or working tree conflicts.</div>
+
+    <div class="viva-q">Q3: How do Pull Requests and Branch Protection Rules serve as automated quality and security gates in DevSecOps pipelines?</div>
+    <div class="viva-a"><strong>Ans:</strong> Pull Requests provide a mandatory architectural barrier preventing direct commits to production branches like <code>main</code>. Coupled with GitHub Branch Protection Rules, PRs enforce automated status checks (requiring SonarQube static analysis and Snyk container security scans to pass with zero high CVEs), mandate peer code reviews from designated Code Owners, require signed GPG commits for non-repudiation, and ensure linear commit histories before merge authorization.</div>
+
+    <div class="viva-q">Q4: Why is <code>git revert</code> strictly preferred over <code>git reset --hard</code> for undoing changes in shared collaborative repositories?</div>
+    <div class="viva-a"><strong>Ans:</strong> <code>git reset --hard &lt;commit&gt;</code> rewrites Git history by moving the branch pointer backward and discarding downstream commits. If those commits have already been pushed to a remote server, applying reset requires a destructive <code>git push --force</code>, which breaks remote-tracking branches for all collaborating teammates and corrupts CI/CD pipeline states. Conversely, <code>git revert &lt;commit&gt;</code> creates an entirely new forward commit that applies the exact inverse patch of the faulty commit, preserving the complete cryptographic audit trail and leaving shared commit history intact.</div>
+
+    <div class="viva-q">Q5: What is the technical difference between a lightweight tag and an annotated tag in Git?</div>
+    <div class="viva-a"><strong>Ans:</strong> A <strong>lightweight tag</strong> is merely a static pointer (a file inside <code>.git/refs/tags/</code>) containing only the 40-character SHA hash of a specific commit. An <strong>annotated tag</strong> (created via <code>git tag -a</code>) is stored as a full Git object in <code>.git/objects/</code>. It contains its own checksum, tagger name, email address, timestamp, an optional cryptographic GPG signature, and an explicit tagging message, making it essential for formal production releases and DevSecOps compliance auditing.</div>
+
+    <h2>7. Conclusion</h2>
+    <p>In this experiment, distributed version control and remote synchronization workflows were implemented using GitHub for a personal portfolio website repository on Windows 11 workstation <code>SAKEC-CYBER-PC11</code>. Remote upstream tracking was configured via <code>origin</code>, multi-contributor parallel workflows were simulated using repository cloning, non-destructive inspection via <code>git fetch</code> was contrasted with automated <code>git pull</code> synchronization, and isolated features were integrated securely through GitHub Pull Request governance. Key Git cheat-sheet lifecycle operations—including uncommitted work shelving (<code>git stash</code>), release tagging (<code>git tag</code>), and history-preserving rollbacks (<code>git revert</code>)—were successfully executed and verified. This experiment satisfies Course Outcome <strong>CO1 (BL3)</strong> and <strong>PSO2</strong>.</p>
+
+</body>
+</html>

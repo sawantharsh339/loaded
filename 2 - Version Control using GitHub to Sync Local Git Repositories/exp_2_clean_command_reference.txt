@@ -1,0 +1,222 @@
+================================================================================
+  SHAH & ANCHOR KUTCHHI ENGINEERING COLLEGE (SAKEC), CHEMBUR, MUMBAI
+  DEPARTMENT OF CYBER SECURITY | ACADEMIC YEAR: 2026-2027
+  T.Y. B.TECH (SEMESTER V, BATCH 2024-2028) - DEVSECOPS LAB (CSLOR2VS301)
+  
+  STUDENT NAME  : Yash Waghdhare
+  WORKSTATION   : SAKEC-CYBER-PC11
+  BASE FOLDER   : C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp2
+  EXPERIMENT 02 : REMOTE REPOSITORY SYNCHRONIZATION & COLLABORATION VIA GITHUB
+================================================================================
+
+--------------------------------------------------------------------------------
+HOW AND WHERE TO WORK (EASY REFERENCE)
+--------------------------------------------------------------------------------
+1. WHERE TO TYPE / PASTE:
+   - Work in Windows Command Prompt (cmd.exe) on workstation SAKEC-CYBER-PC11.
+   - To open Command Prompt: Press [Win + R], type "cmd", and press Enter.
+   
+2. GITHUB USERNAME & TOKEN NOTE:
+   - Replace "YOUR_GITHUB_USERNAME" with your actual GitHub account handle
+     (e.g., yash-waghdhare or yashw-sakec).
+   - In 2021+ GitHub deprecated account passwords for command-line Git push.
+     Use a GitHub Personal Access Token (Classic) with the 'repo' scope.
+
+3. WORKFLOW OVERVIEW IN THIS LAB:
+   - Step 00: Verify Git, SSH keys, and Personal Access Token (PAT).
+   - Step 01: Setup Exp 2 workspace and copy over the Exp 1 portfolio files.
+   - Step 02: Link local repository to GitHub remote (origin) and push main.
+   - Step 03: Clone repository to 'portfolio-clone' to simulate Teammate B.
+   - Step 04: Teammate B edits about.html, commits, and pushes to remote.
+   - Step 05: Original developer fetches, inspects, and pulls the update.
+   - Step 06: Create feature/contact-page, add contact.html, push branch, and merge PR.
+   - Step 07: Perform Cheat Sheet Operations: Stash, Tagging, and Revert.
+
+================================================================================
+STEP 00: PREREQUISITE & AUTHENTICATION SETUP (GITHUB PAT / SSH)
+================================================================================
+[WHERE TO WORK]: Inside any Command Prompt window.
+
+[COMMAND TO TEST GIT]:
+git --version
+git config --list --show-origin
+
+[HOW TO CREATE YOUR GITHUB PERSONAL ACCESS TOKEN (PAT)]:
+1. Open your browser and log into https://github.com
+2. Click your Profile Photo (top right) -> Settings.
+3. Scroll down the left sidebar -> Developer settings -> Personal access tokens -> Tokens (classic).
+4. Click "Generate new token" -> "Generate new token (classic)".
+5. Note: "DevSecOps Lab SAKEC-PC11" | Expiration: 30 days.
+6. Select Scopes: Check [x] 'repo' (Full control of private repositories).
+7. Click "Generate token" and COPY the token string (ghp_xxxxxxxxxxxxxxxxxxxx).
+   (Keep this token handy; Windows Git Credential Manager will prompt for it once).
+
+================================================================================
+STEP 01: SETUP LAB FOLDER & COPY EXP 1 PORTFOLIO REPOSITORY
+================================================================================
+[WHERE TO WORK]: Command Prompt window.
+
+[COMMANDS TO PASTE]:
+cd C:\Users\SAKEC-CYBER-PC11\Documents
+mkdir DevSecOps_Lab_Exp2
+cd DevSecOps_Lab_Exp2
+
+mkdir portfolio-website
+xcopy /E /I /H C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp1\portfolio-website portfolio-website
+cd portfolio-website
+git status
+git log --oneline
+
+[WHAT YOU SHOULD SEE]:
+On branch main
+nothing to commit, working tree clean
+(Commit history from Exp 1 is visible)
+
+================================================================================
+STEP 02: LINK LOCAL REPO TO GITHUB REMOTE (ORIGIN) & PUSH MAIN
+================================================================================
+[WHERE TO WORK]: Inside portfolio-website folder.
+[PRE-STEP]: On GitHub.com, click "+" -> "New repository".
+            Name: portfolio-website
+            Visibility: Public (or Private)
+            Leave "Add a README file" UNCHECKED. Click "Create repository".
+
+[COMMANDS TO PASTE] (Replace YOUR_GITHUB_USERNAME with your GitHub handle):
+git remote add origin https://github.com/YOUR_GITHUB_USERNAME/portfolio-website.git
+git remote -v
+git push -u origin main
+
+[WHAT YOU SHOULD SEE]:
+origin  https://github.com/YOUR_GITHUB_USERNAME/portfolio-website.git (fetch)
+origin  https://github.com/YOUR_GITHUB_USERNAME/portfolio-website.git (push)
+Enumerating objects: 11, done.
+Writing objects: 100% (11/11), done.
+To https://github.com/YOUR_GITHUB_USERNAME/portfolio-website.git
+ * [new branch]      main -> main
+branch 'main' set up to track 'origin/main'.
+
+================================================================================
+STEP 03: CLONE REPO TO SIMULATE TEAMMATE B (SECOND WORKING COPY)
+================================================================================
+[WHERE TO WORK]: Go one folder up to DevSecOps_Lab_Exp2.
+
+[COMMANDS TO PASTE]:
+cd C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp2
+git clone https://github.com/YOUR_GITHUB_USERNAME/portfolio-website.git portfolio-clone
+cd portfolio-clone
+git status
+git remote -v
+
+[WHAT YOU SHOULD SEE]:
+Cloning into 'portfolio-clone'...
+done.
+On branch main
+Your branch is up to date with 'origin/main'.
+
+================================================================================
+STEP 04: TEAMMATE B EDITS ABOUT PAGE, COMMITS, AND PUSHES TO REMOTE
+================================================================================
+[WHERE TO WORK]: Inside portfolio-clone folder.
+
+[COMMANDS TO PASTE]:
+echo ^<!DOCTYPE html^>^<html lang="en"^>^<head^>^<meta charset="UTF-8"^>^<title^>About Me^</title^>^</head^>^<body^>^<h1^>About Yash Waghdhare^</h1^>^<p^>Cyber Security Engineering Student at SAKEC Mumbai (Batch 2024-2028).^</p^>^<p^>Skills: DevSecOps, Vulnerability Assessment, Git, Docker, Linux.^</p^>^</body^>^</html^> > about.html
+
+git status
+git diff about.html
+git add about.html
+git commit -m "docs: enrich profile bio and technical competencies in about.html"
+git push origin main
+
+[WHAT YOU SHOULD SEE]:
+[main 4f1a8e2] docs: enrich profile bio and technical competencies in about.html
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+To https://github.com/YOUR_GITHUB_USERNAME/portfolio-website.git
+   7d11f5a..4f1a8e2  main -> main
+
+================================================================================
+STEP 05: RETURN TO ORIGINAL REPO, FETCH, INSPECT, AND PULL UPDATE
+================================================================================
+[WHERE TO WORK]: Switch back to original portfolio-website folder.
+
+[COMMANDS TO PASTE]:
+cd C:\Users\SAKEC-CYBER-PC11\Documents\DevSecOps_Lab_Exp2\portfolio-website
+git fetch origin
+git log --oneline main..origin/main
+git diff main origin/main
+git pull origin main
+type about.html
+
+[WHAT YOU SHOULD SEE]:
+4f1a8e2 docs: enrich profile bio and technical competencies in about.html
+Updating 7d11f5a..4f1a8e2
+Fast-forward
+ about.html | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+================================================================================
+STEP 06: CREATE FEATURE BRANCH, PUSH, AND SIMULATE PR ON GITHUB
+================================================================================
+[WHERE TO WORK]: Inside portfolio-website folder.
+
+[COMMAND 6.1 - Branch and add contact.html]:
+git switch -c feature/contact-page
+echo ^<!DOCTYPE html^>^<html lang="en"^>^<head^>^<meta charset="UTF-8"^>^<title^>Contact^</title^>^</head^>^<body^>^<h1^>Contact Yash Waghdhare^</h1^>^<p^>Email: yash.waghdhare@sakec.ac.in^</p^>^<p^>GitHub: https://github.com/YOUR_GITHUB_USERNAME^</p^>^</body^>^</html^> > contact.html
+
+[COMMAND 6.2 - Stage, Commit, and Push Feature Branch]:
+git add contact.html
+git commit -m "feat(contact): introduce dedicated contact submission page"
+git push -u origin feature/contact-page
+
+[WHAT TO DO ON GITHUB.COM WEB INTERFACE]:
+1. Go to repository page on GitHub.
+2. You will see a yellow banner: "feature/contact-page had recent pushes".
+3. Click "Compare & pull request".
+4. Title: "feat(contact): introduce dedicated contact submission page".
+5. Click "Create pull request".
+6. Review files changed tab, then click "Merge pull request" -> "Confirm merge".
+7. Click "Delete branch" on GitHub.
+
+[COMMAND 6.3 - Synchronize local main and prune local branch]:
+git switch main
+git pull origin main
+git branch -d feature/contact-page
+git log --oneline -n 3
+
+[WHAT YOU SHOULD SEE]:
+* Merge pull request #1 from YOUR_GITHUB_USERNAME/feature/contact-page
+* feat(contact): introduce dedicated contact submission page
+Deleted branch feature/contact-page.
+
+================================================================================
+STEP 07: GIT CHEAT SHEET OPERATIONS (STASH, TAG, REVERT)
+================================================================================
+[WHERE TO WORK]: Inside portfolio-website folder.
+
+[SUB-STEP 7.1: GIT STASH - SHELVE UNCOMMITTED CHANGES]:
+echo Temporary experimental styling >> css\style.css
+git status
+git stash
+git status
+git stash pop
+
+[SUB-STEP 7.2: GIT TAG - ANNOTATE RELEASE VERSION V1.0]:
+git tag -a v1.0 -m "Release v1.0 - Verified DevSecOps Portfolio Platform"
+git tag -n
+git push origin v1.0
+
+[SUB-STEP 7.3: GIT REVERT - SAFELY UNDO A COMMIT]:
+echo Temporary unwanted notes >> notes.txt
+git add notes.txt
+git commit -m "chore: accidental commit to be reverted"
+git log --oneline -n 2
+git revert HEAD --no-edit
+git log --oneline -n 3
+git push origin main
+
+[COMMAND 7.4 - Final Remote and Branch Verification]:
+git log --oneline --graph --all -n 6
+git status
+
+================================================================================
+                   EXPERIMENT 02 EXECUTION SUCCESSFULLY COMPLETED
+================================================================================

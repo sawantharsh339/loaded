@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact | Yash Waghdhare - Cyber Security Portfolio</title>
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --accent: #38bdf8;
+            --accent-glow: rgba(56, 189, 248, 0.2);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --card-border: #334155;
+            --input-bg: #0b1120;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+        }
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        header {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(8px);
+            position: sticky;
+            top: 0;
+            border-bottom: 1px solid var(--card-border);
+            z-index: 100;
+        }
+        nav {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+        }
+        .logo {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--accent);
+            letter-spacing: 0.5px;
+        }
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            margin-left: 1.5rem;
+            font-weight: 500;
+            transition: color 0.2s ease;
+        }
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--accent);
+        }
+        main {
+            flex: 1;
+            max-width: 1000px;
+            margin: 3rem auto;
+            padding: 0 2rem;
+            width: 100%;
+        }
+        .page-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        .badge {
+            display: inline-block;
+            background: var(--accent-glow);
+            color: var(--accent);
+            border: 1px solid var(--accent);
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.75rem;
+        }
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 2.5rem;
+        }
+        @media (max-width: 768px) {
+            .contact-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .info-card {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            padding: 1.75rem;
+        }
+        .info-card h3 {
+            color: var(--accent);
+            margin-bottom: 1.25rem;
+            font-size: 1.2rem;
+            border-bottom: 1px solid var(--card-border);
+            padding-bottom: 0.5rem;
+        }
+        .info-item {
+            margin-bottom: 1.25rem;
+        }
+        .info-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+            margin-bottom: 0.2rem;
+        }
+        .info-value {
+            font-size: 1rem;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+        .form-card {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            padding: 1.75rem;
+        }
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+        label {
+            display: block;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.4rem;
+        }
+        input, textarea {
+            width: 100%;
+            background-color: var(--input-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 6px;
+            padding: 0.75rem 1rem;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+        input:focus, textarea:focus {
+            border-color: var(--accent);
+        }
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+        .btn-submit {
+            background-color: var(--accent);
+            color: #0f172a;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            font-size: 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s ease, transform 0.1s ease;
+            width: 100%;
+        }
+        .btn-submit:hover {
+            background-color: #7dd3fc;
+            transform: translateY(-1px);
+        }
+        footer {
+            border-top: 1px solid var(--card-border);
+            text-align: center;
+            padding: 1.5rem;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            background-color: rgba(15, 23, 42, 0.8);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <nav>
+            <div class="logo">Yash Waghdhare</div>
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="projects.html">Projects</a>
+                <a href="contact.html" class="active">Contact</a>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <div class="page-header">
+            <span class="badge">DevSecOps Collaboration &bull; Exp 2</span>
+            <h1>Get in Touch</h1>
+            <p class="subtitle">Connect for Cyber Security research, DevSecOps pipeline automation, and institutional academic collaboration.</p>
+        </div>
+
+        <div class="contact-grid">
+            <div class="info-card">
+                <h3>Contact Information</h3>
+                <div class="info-item">
+                    <div class="info-label">Student Name</div>
+                    <div class="info-value">Yash Waghdhare</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Institution</div>
+                    <div class="info-value">Shah &amp; Anchor Kutchhi Engineering College (SAKEC)</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Department</div>
+                    <div class="info-value">Department of Cyber Security (Sem V, 2024–2028)</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Workstation ID</div>
+                    <div class="info-value">SAKEC-CYBER-PC11</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Institutional Email</div>
+                    <div class="info-value">yash.waghdhare@sakec.ac.in</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">GitHub Repository</div>
+                    <div class="info-value">github.com/YashWaghdhare/portfolio-website</div>
+                </div>
+            </div>
+
+            <div class="form-card">
+                <form action="#" onsubmit="event.preventDefault(); alert('Message queued for transmission via DevSecOps notification webhook!');">
+                    <div class="form-group">
+                        <label for="name">Full Name</label>
+                        <input type="text" id="name" placeholder="Teammate or Reviewer Name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" placeholder="name@domain.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="subject">Subject</label>
+                        <input type="text" id="subject" placeholder="Feature Branch / Pull Request Review" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="message">Message</label>
+                        <textarea id="message" placeholder="Write your message or peer review notes here..."></textarea>
+                    </div>
+                    <button type="submit" class="btn-submit">Send Transmission</button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Yash Waghdhare &bull; SAKEC Cyber Security PC11 &bull; DevSecOps Lab Experiment 2</p>
+    </footer>
+
+</body>
+</html>
